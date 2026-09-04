@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER= # The PostgreSQL user
+      - POSTGRES_PASSWORD= # The PostgreSQL password
+      - POSTGRES_DB= # The PostgreSQL database
+    ports:
+      - "5432:5432"
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      - POSTGRES_USER= # The PostgreSQL user
+      - POSTGRES_PASSWORD= # The PostgreSQL password
+      - POSTGRES_DB= # The PostgreSQL database
