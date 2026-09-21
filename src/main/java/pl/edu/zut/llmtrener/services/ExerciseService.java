@@ -1,7 +1,11 @@
 package pl.edu.zut.llmtrener.services;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import pl.edu.zut.llmtrener.dtos.exercise.ExerciseCreateRequest;
+import pl.edu.zut.llmtrener.dtos.exercise.ExerciseResponse;
 import pl.edu.zut.llmtrener.entities.Exercise;
+import pl.edu.zut.llmtrener.exceptions.ExerciseNotFoundException;
 import pl.edu.zut.llmtrener.repositories.ExerciseRepository;
 
 import java.util.List;
@@ -15,32 +19,51 @@ public class ExerciseService {
         this.repository = repository;
     }
 
-    public List<Exercise> getAllExercises() {
-        return repository.findAll();
+    public List<ExerciseResponse> getAllExercises() {
+        return repository.findAll().stream()
+                .map(ExerciseResponse::fromEntity)
+                .toList();
     }
 
-    public Exercise getExerciseById(Long id) {
-        return repository.findById(id).orElse(null);
+    public ExerciseResponse getExerciseById(Long id) {
+        return repository.findById(id)
+                .map(ExerciseResponse::fromEntity)
+                .orElseThrow(() -> new ExerciseNotFoundException(id));
     }
 
-    public Exercise createExercise(Exercise exercise) {
-        return repository.save(exercise);
+    @Transactional
+    public ExerciseResponse createExercise(ExerciseCreateRequest request) {
+        Exercise exercise = new Exercise();
+        exercise.setName(request.name());
+        exercise.setDescription(request.description());
+        exercise.setCategory(request.category());
+        exercise.setMuscleGroup(request.muscleGroup());
+        exercise.setAdvancementLevel(request.advancementLevel());
+        exercise.setMet(request.met());
+        exercise.setEquipmentNeeded(request.equipmentNeeded());
+        return ExerciseResponse.fromEntity(repository.save(exercise));
     }
 
-    public Exercise updateExercise(Long id, Exercise exerciseDetails) {
-        return repository.findById(id).map(exercise -> {
-            exercise.setName(exerciseDetails.getName());
-            exercise.setDescription(exerciseDetails.getDescription());
-            exercise.setCategory(exerciseDetails.getCategory());
-            exercise.setMuscleGroup(exerciseDetails.getMuscleGroup());
-            exercise.setAdvancementLevel(exerciseDetails.getAdvancementLevel());
-            exercise.setMET(exerciseDetails.getMET());
-            exercise.setEquipmentNeeded(exerciseDetails.isEquipmentNeeded());
-            return repository.save(exercise);
-        }).orElse(null);
+    @Transactional
+    public ExerciseResponse updateExercise(Long id, ExerciseCreateRequest request) {
+        Exercise exercise = repository.findById(id)
+                .orElseThrow(() -> new ExerciseNotFoundException(id));
+
+        exercise.setName(request.name());
+        exercise.setDescription(request.description());
+        exercise.setCategory(request.category());
+        exercise.setMuscleGroup(request.muscleGroup());
+        exercise.setAdvancementLevel(request.advancementLevel());
+        exercise.setMet(request.met());
+        exercise.setEquipmentNeeded(request.equipmentNeeded());
+        return ExerciseResponse.fromEntity(repository.save(exercise));
     }
 
+    @Transactional
     public void deleteExercise(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ExerciseNotFoundException(id);
+        }
         repository.deleteById(id);
     }
 }
