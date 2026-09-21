@@ -1,8 +1,11 @@
 package pl.edu.zut.llmtrener.controllers;
 
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pl.edu.zut.llmtrener.entities.Exercise;
+import pl.edu.zut.llmtrener.dtos.exercise.ExerciseCreateRequest;
+import pl.edu.zut.llmtrener.dtos.exercise.ExerciseResponse;
 import pl.edu.zut.llmtrener.services.ExerciseService;
 
 import java.util.List;
@@ -17,25 +20,23 @@ public class ExerciseController {
     }
 
     @GetMapping
-    public List<Exercise> getAllExercises() {
-        return service.getAllExercises();
+    public ResponseEntity<List<ExerciseResponse>> getAllExercises() {
+        return ResponseEntity.ok(service.getAllExercises());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Exercise> getExercise(@PathVariable Long id) {
-        Exercise exercise = service.getExerciseById(id);
-        return exercise != null ? ResponseEntity.ok(exercise) : ResponseEntity.notFound().build();
+    public ResponseEntity<ExerciseResponse> getExercise(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getExerciseById(id));
     }
 
     @PostMapping
-    public Exercise createExercise(@RequestBody Exercise exercise) {
-        return service.createExercise(exercise);
+    public ResponseEntity<ExerciseResponse> createExercise(@Valid @RequestBody ExerciseCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createExercise(request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Exercise> updateExercise(@PathVariable Long id, @RequestBody Exercise exercise) {
-        Exercise updatedExercise = service.updateExercise(id, exercise);
-        return updatedExercise != null ? ResponseEntity.ok(updatedExercise) : ResponseEntity.notFound().build();
+    public ResponseEntity<ExerciseResponse> updateExercise(@PathVariable Long id, @Valid @RequestBody ExerciseCreateRequest request) {
+        return ResponseEntity.ok(service.updateExercise(id, request));
     }
 
     @DeleteMapping("/{id}")

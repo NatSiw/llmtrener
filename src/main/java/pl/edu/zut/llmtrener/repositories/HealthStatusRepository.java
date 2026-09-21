@@ -3,5 +3,10 @@ package pl.edu.zut.llmtrener.repositories;
 import org.springframework.data.jpa.repository.JpaRepository;
 import pl.edu.zut.llmtrener.entities.HealthStatus;
 
-public interface HealthStatusRepository extends JpaRepository<HealthStatus,Long> {
+import java.time.LocalDate;
+import java.util.List;
+
+public interface HealthStatusRepository extends JpaRepository<HealthStatus, Long> {
+    List<HealthStatus> findByUserId(Long userId);
+    boolean existsByUserIdAndDate(Long userId, LocalDate date);
 }

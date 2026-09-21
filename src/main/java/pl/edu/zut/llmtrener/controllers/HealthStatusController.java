@@ -1,8 +1,12 @@
 package pl.edu.zut.llmtrener.controllers;
 
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pl.edu.zut.llmtrener.entities.HealthStatus;
+import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusCreateRequest;
+import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusResponse;
+import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusUpdateRequest;
 import pl.edu.zut.llmtrener.services.HealthStatusService;
 
 import java.util.List;
@@ -17,25 +21,26 @@ public class HealthStatusController {
     }
 
     @GetMapping
-    public List<HealthStatus> getAllHealthStatuses() {
-        return service.getAllHealthStatuses();
+    public ResponseEntity<List<HealthStatusResponse>> getAllHealthStatuses(@RequestParam(required = false) Long userId) {
+        if (userId != null) {
+            return ResponseEntity.ok(service.getHealthStatusesByUserId(userId));
+        }
+        return ResponseEntity.ok(service.getAllHealthStatuses());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<HealthStatus> getHealthStatus(@PathVariable Long id) {
-        HealthStatus healthStatus = service.getHealthStatusById(id);
-        return healthStatus != null ? ResponseEntity.ok(healthStatus) : ResponseEntity.notFound().build();
+    public ResponseEntity<HealthStatusResponse> getHealthStatus(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getHealthStatusById(id));
     }
 
     @PostMapping
-    public HealthStatus createHealthStatus(@RequestBody HealthStatus healthStatus) {
-        return service.createHealthStatus(healthStatus);
+    public ResponseEntity<HealthStatusResponse> createHealthStatus(@Valid @RequestBody HealthStatusCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createHealthStatus(request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<HealthStatus> updateHealthStatus(@PathVariable Long id, @RequestBody HealthStatus healthStatus) {
-        HealthStatus updatedHealthStatus = service.updateHealthStatus(id, healthStatus);
-        return updatedHealthStatus != null ? ResponseEntity.ok(updatedHealthStatus) : ResponseEntity.notFound().build();
+    public ResponseEntity<HealthStatusResponse> updateHealthStatus(@PathVariable Long id, @Valid @RequestBody HealthStatusUpdateRequest request) {
+        return ResponseEntity.ok(service.updateHealthStatus(id, request));
     }
 
     @DeleteMapping("/{id}")

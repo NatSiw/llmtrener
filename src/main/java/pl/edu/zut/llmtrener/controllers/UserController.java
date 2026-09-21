@@ -1,8 +1,12 @@
 package pl.edu.zut.llmtrener.controllers;
 
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pl.edu.zut.llmtrener.entities.User;
+import pl.edu.zut.llmtrener.dtos.user.UserCreateRequest;
+import pl.edu.zut.llmtrener.dtos.user.UserResponse;
+import pl.edu.zut.llmtrener.dtos.user.UserUpdateRequest;
 import pl.edu.zut.llmtrener.services.UserService;
 
 import java.util.List;
@@ -17,25 +21,23 @@ public class UserController {
     }
 
     @GetMapping
-    public List<User> getAllUsers() {
-        return service.getAllUsers();
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
+        return ResponseEntity.ok(service.getAllUsers());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUser(@PathVariable Long id) {
-        User user = service.getUserById(id);
-        return user != null ? ResponseEntity.ok(user) : ResponseEntity.notFound().build();
+    public ResponseEntity<UserResponse> getUser(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getUserById(id));
     }
 
     @PostMapping
-    public User createUser(@RequestBody User user) {
-        return service.createUser(user);
+    public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserCreateRequest user) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createUser(user));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable Long id, @RequestBody User user) {
-        User updatedUser = service.updateUser(id, user);
-        return updatedUser != null ? ResponseEntity.ok(updatedUser) : ResponseEntity.notFound().build();
+    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest user) {
+        return ResponseEntity.ok(service.updateUser(id, user));
     }
 
     @DeleteMapping("/{id}")
