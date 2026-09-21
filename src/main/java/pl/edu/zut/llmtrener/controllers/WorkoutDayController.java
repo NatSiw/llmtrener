@@ -1,0 +1,52 @@
+package pl.edu.zut.llmtrener.controllers;
+
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayCreateRequest;
+import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
+import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayUpdateRequest;
+import pl.edu.zut.llmtrener.services.WorkoutDayService;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/workout-days")
+public class WorkoutDayController {
+
+    private final WorkoutDayService service;
+
+    public WorkoutDayController(WorkoutDayService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<WorkoutDayResponse>> getAllWorkoutDays(@RequestParam(required = false) Long userId) {
+        if (userId != null) {
+            return ResponseEntity.ok(service.getWorkoutDaysByUserId(userId));
+        }
+        return ResponseEntity.ok(service.getAllWorkoutDays());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<WorkoutDayResponse> getWorkoutDay(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getWorkoutDayById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<WorkoutDayResponse> createWorkoutDay(@Valid @RequestBody WorkoutDayCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createWorkoutDay(request));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<WorkoutDayResponse> updateWorkoutDay(@PathVariable Long id, @Valid @RequestBody WorkoutDayUpdateRequest request) {
+        return ResponseEntity.ok(service.updateWorkoutDay(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteWorkoutDay(@PathVariable Long id) {
+        service.deleteWorkoutDay(id);
+        return ResponseEntity.noContent().build();
+    }
+}
