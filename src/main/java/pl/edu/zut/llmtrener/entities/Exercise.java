@@ -1,10 +1,14 @@
 package pl.edu.zut.llmtrener.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import pl.edu.zut.llmtrener.entities.enums.AdvancementLevel;
+import pl.edu.zut.llmtrener.entities.enums.ExerciseCategory;
+import pl.edu.zut.llmtrener.entities.enums.MuscleGroup;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Setter
 @Getter
@@ -12,29 +16,44 @@ import lombok.Setter;
 public class Exercise {
 
     @Id
-    @GeneratedValue
-    private long id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    String name;
-    String description;
-    String category;
-    String muscleGroup;
-    String advancementLevel;
-    float MET;
-    boolean equipmentNeeded;
+    @Column(nullable = false)
+    private String name;
 
-    //for data initializer
-    public Exercise(String name, String description, String category, String muscleGroup, String advancementLevel, float MET, boolean equipmentNeeded) {
+    private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ExerciseCategory category;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private MuscleGroup muscleGroup;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AdvancementLevel advancementLevel;
+
+    @Column(nullable = false)
+    private Double met;
+
+    @Column(nullable = false)
+    private boolean equipmentNeeded = false;
+
+    @OneToMany(mappedBy = "exercise", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<WorkoutExercise> workoutExercises = new ArrayList<>();
+
+    public Exercise(String name, String description, ExerciseCategory category, MuscleGroup muscleGroup, AdvancementLevel advancementLevel, Double met, boolean equipmentNeeded) {
         this.name = name;
         this.description = description;
         this.category = category;
         this.muscleGroup = muscleGroup;
         this.advancementLevel = advancementLevel;
-        this.MET = MET;
+        this.met = met;
         this.equipmentNeeded = equipmentNeeded;
     }
 
     public Exercise() {}
-
-
 }

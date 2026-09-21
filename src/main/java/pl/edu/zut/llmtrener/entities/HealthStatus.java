@@ -9,20 +9,31 @@ import java.time.LocalDate;
 @Setter
 @Getter
 @Entity
+@Table(name = "health_statuses", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_health_status_user_date", columnNames = {"user_id", "date"})
+})
 public class HealthStatus {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
-    @JoinColumn(name = "user_id")
-    User user;
-    LocalDate date;
-    int wellbeing;
-    int sleepQuality;
-    int physicalExhaustion;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
-    public HealthStatus(User user, LocalDate date, int wellbeing, int sleepQuality, int physicalExhaustion) {
+    @Column(nullable = false)
+    private LocalDate date;
+
+    @Column(nullable = false)
+    private Integer wellbeing;
+
+    @Column(nullable = false)
+    private Integer sleepQuality;
+
+    @Column(nullable = false)
+    private Integer physicalExhaustion;
+
+    public HealthStatus(User user, LocalDate date, Integer wellbeing, Integer sleepQuality, Integer physicalExhaustion) {
         this.user = user;
         this.date = date;
         this.wellbeing = wellbeing;
@@ -31,5 +42,4 @@ public class HealthStatus {
     }
 
     public HealthStatus() {}
-
 }
