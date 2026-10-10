@@ -54,13 +54,15 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Role role = Role.USER;
+    private Role role;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<WorkoutDay> workoutDays = new ArrayList<>();
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<HealthStatus> healthStatuses = new ArrayList<>();
+
+    public User() {}
 
     public User(Long id, String name, String email, String password, Gender gender, LocalDate birthDate, Integer height, Double weight, FitnessGoal goal, AdvancementLevel advancementLevel, Role role) {
         this.id = id;
@@ -73,10 +75,8 @@ public class User {
         this.weight = weight;
         this.goal = goal;
         this.advancementLevel = advancementLevel;
-        this.role = role != null ? role : Role.USER;
+        this.role = role;
     }
-
-    public User() {}
 
     public Integer getAge() {
         return birthDate != null ? Period.between(birthDate, LocalDate.now()).getYears() : null;

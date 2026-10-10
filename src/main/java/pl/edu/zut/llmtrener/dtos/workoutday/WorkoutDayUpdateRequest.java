@@ -18,6 +18,7 @@ public record WorkoutDayUpdateRequest(
         @NotBlank(message = "Name cannot be blank")
         String name,
 
+        @NotNull(message = "Status cannot be null")
         WorkoutStatus status,
 
         @Min(value = 1, message = "RPE must be between 1 and 10")
@@ -26,6 +27,7 @@ public record WorkoutDayUpdateRequest(
 
         String userFeedback,
 
+        @NotNull(message = "Exercises cannot be null")
         @Valid
         List<WorkoutExerciseCreateRequest> exercises
 ) {}

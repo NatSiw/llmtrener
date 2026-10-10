@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pl.edu.zut.llmtrener.dtos.exercise.ExerciseCreateRequest;
 import pl.edu.zut.llmtrener.dtos.exercise.ExerciseResponse;
+import pl.edu.zut.llmtrener.dtos.exercise.ExerciseUpdateRequest;
 import pl.edu.zut.llmtrener.services.ExerciseService;
 
 import java.util.List;
@@ -35,7 +36,7 @@ public class ExerciseController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ExerciseResponse> updateExercise(@PathVariable Long id, @Valid @RequestBody ExerciseCreateRequest request) {
+    public ResponseEntity<ExerciseResponse> updateExercise(@PathVariable Long id, @Valid @RequestBody ExerciseUpdateRequest request) {
         return ResponseEntity.ok(service.updateExercise(id, request));
     }
 

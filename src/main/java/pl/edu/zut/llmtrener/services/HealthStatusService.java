@@ -71,6 +71,12 @@ public class HealthStatusService {
         HealthStatus healthStatus = repository.findById(id)
                 .orElseThrow(() -> new HealthStatusNotFoundException(id));
 
+        Long userId = healthStatus.getUser().getId();
+        if (!healthStatus.getDate().equals(request.date())
+                && repository.existsByUserIdAndDate(userId, request.date())) {
+            throw new HealthStatusAlreadyExistsException(request.date());
+        }
+
         healthStatus.setDate(request.date());
         healthStatus.setWellbeing(request.wellbeing());
         healthStatus.setSleepQuality(request.sleepQuality());

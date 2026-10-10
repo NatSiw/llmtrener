@@ -33,6 +33,8 @@ public class HealthStatus {
     @Column(nullable = false)
     private Integer physicalExhaustion;
 
+    public HealthStatus() {}
+
     public HealthStatus(User user, LocalDate date, Integer wellbeing, Integer sleepQuality, Integer physicalExhaustion) {
         this.user = user;
         this.date = date;
@@ -40,6 +42,4 @@ public class HealthStatus {
         this.sleepQuality = sleepQuality;
         this.physicalExhaustion = physicalExhaustion;
     }
-
-    public HealthStatus() {}
 }

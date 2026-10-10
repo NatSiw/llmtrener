@@ -13,6 +13,7 @@ import java.util.List;
 @Setter
 @Getter
 @Entity
+@Table(name = "exercises")
 public class Exercise {
 
     @Id
@@ -40,10 +41,12 @@ public class Exercise {
     private Double met;
 
     @Column(nullable = false)
-    private boolean equipmentNeeded = false;
+    private boolean equipmentNeeded;
 
     @OneToMany(mappedBy = "exercise", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<WorkoutExercise> workoutExercises = new ArrayList<>();
+
+    public Exercise() {}
 
     public Exercise(String name, String description, ExerciseCategory category, MuscleGroup muscleGroup, AdvancementLevel advancementLevel, Double met, boolean equipmentNeeded) {
         this.name = name;
@@ -54,6 +57,4 @@ public class Exercise {
         this.met = met;
         this.equipmentNeeded = equipmentNeeded;
     }
-
-    public Exercise() {}
 }

@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.edu.zut.llmtrener.dtos.exercise.ExerciseCreateRequest;
 import pl.edu.zut.llmtrener.dtos.exercise.ExerciseResponse;
+import pl.edu.zut.llmtrener.dtos.exercise.ExerciseUpdateRequest;
 import pl.edu.zut.llmtrener.entities.Exercise;
 import pl.edu.zut.llmtrener.exceptions.ExerciseNotFoundException;
 import pl.edu.zut.llmtrener.repositories.ExerciseRepository;
@@ -45,7 +46,7 @@ public class ExerciseService {
     }
 
     @Transactional
-    public ExerciseResponse updateExercise(Long id, ExerciseCreateRequest request) {
+    public ExerciseResponse updateExercise(Long id, ExerciseUpdateRequest request) {
         Exercise exercise = repository.findById(id)
                 .orElseThrow(() -> new ExerciseNotFoundException(id));
 

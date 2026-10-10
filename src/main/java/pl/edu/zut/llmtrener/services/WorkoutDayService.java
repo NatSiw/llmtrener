@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayUpdateRequest;
+import pl.edu.zut.llmtrener.dtos.workoutexercise.WorkoutExerciseCreateRequest;
 import pl.edu.zut.llmtrener.entities.Exercise;
 import pl.edu.zut.llmtrener.entities.User;
 import pl.edu.zut.llmtrener.entities.WorkoutDay;
@@ -23,26 +24,26 @@ import java.util.List;
 @Service
 public class WorkoutDayService {
 
-    private final WorkoutDayRepository workoutDayRepository;
+    private final WorkoutDayRepository repository;
     private final UserRepository userRepository;
     private final ExerciseRepository exerciseRepository;
 
-    public WorkoutDayService(WorkoutDayRepository workoutDayRepository,
+    public WorkoutDayService(WorkoutDayRepository repository,
                              UserRepository userRepository,
                              ExerciseRepository exerciseRepository) {
-        this.workoutDayRepository = workoutDayRepository;
+        this.repository = repository;
         this.userRepository = userRepository;
         this.exerciseRepository = exerciseRepository;
     }
 
     public List<WorkoutDayResponse> getAllWorkoutDays() {
-        return workoutDayRepository.findAll().stream()
+        return repository.findAll().stream()
                 .map(WorkoutDayResponse::fromEntity)
                 .toList();
     }
 
     public WorkoutDayResponse getWorkoutDayById(Long id) {
-        return workoutDayRepository.findById(id)
+        return repository.findById(id)
                 .map(WorkoutDayResponse::fromEntity)
                 .orElseThrow(() -> new WorkoutDayNotFoundException(id));
     }
@@ -51,7 +52,7 @@ public class WorkoutDayService {
         if (!userRepository.existsById(userId)) {
             throw new UserNotFoundException(userId);
         }
-        return workoutDayRepository.findByUserId(userId).stream()
+        return repository.findByUserId(userId).stream()
                 .map(WorkoutDayResponse::fromEntity)
                 .toList();
     }
@@ -70,70 +71,52 @@ public class WorkoutDayService {
         workoutDay.setUserFeedback(request.userFeedback());
 
         if (request.exercises() != null) {
-            List<WorkoutExercise> exercises = new ArrayList<>();
-            for (var exerciseReq : request.exercises()) {
-                Exercise exercise = exerciseRepository.findById(exerciseReq.exerciseId())
-                        .orElseThrow(() -> new ExerciseNotFoundException(exerciseReq.exerciseId()));
-
-                Double weight = exerciseReq.weightKg() != null ? exerciseReq.weightKg() : 0.0;
-                WorkoutExercise we = new WorkoutExercise(
-                        workoutDay,
-                        exercise,
-                        exerciseReq.sets(),
-                        exerciseReq.reps(),
-                        weight,
-                        exerciseReq.durationMinutes()
-                );
-                exercises.add(we);
-            }
-            workoutDay.setExercises(exercises);
+            workoutDay.setExercises(buildExercises(workoutDay, request.exercises()));
         }
 
-        return WorkoutDayResponse.fromEntity(workoutDayRepository.save(workoutDay));
+        return WorkoutDayResponse.fromEntity(repository.save(workoutDay));
     }
 
     @Transactional
     public WorkoutDayResponse updateWorkoutDay(Long id, WorkoutDayUpdateRequest request) {
-        WorkoutDay workoutDay = workoutDayRepository.findById(id)
+        WorkoutDay workoutDay = repository.findById(id)
                 .orElseThrow(() -> new WorkoutDayNotFoundException(id));
 
         workoutDay.setDate(request.date());
         workoutDay.setName(request.name());
-        if (request.status() != null) {
-            workoutDay.setStatus(request.status());
-        }
+        workoutDay.setStatus(request.status());
         workoutDay.setRpe(request.rpe());
         workoutDay.setUserFeedback(request.userFeedback());
 
-        if (request.exercises() != null) {
-            List<WorkoutExercise> newExercises = new ArrayList<>();
-            for (var exerciseReq : request.exercises()) {
-                Exercise exercise = exerciseRepository.findById(exerciseReq.exerciseId())
-                        .orElseThrow(() -> new ExerciseNotFoundException(exerciseReq.exerciseId()));
+        workoutDay.getExercises().clear();
+        workoutDay.getExercises().addAll(buildExercises(workoutDay, request.exercises()));
 
-                Double weight = exerciseReq.weightKg() != null ? exerciseReq.weightKg() : 0.0;
-                WorkoutExercise we = new WorkoutExercise(
-                        workoutDay,
-                        exercise,
-                        exerciseReq.sets(),
-                        exerciseReq.reps(),
-                        weight,
-                        exerciseReq.durationMinutes()
-                );
-                newExercises.add(we);
-            }
-            workoutDay.getExercises().clear();
-            workoutDay.getExercises().addAll(newExercises);
-        }
-
-        return WorkoutDayResponse.fromEntity(workoutDayRepository.save(workoutDay));
+        return WorkoutDayResponse.fromEntity(repository.save(workoutDay));
     }
 
     @Transactional
     public void deleteWorkoutDay(Long id) {
-        if (!workoutDayRepository.existsById(id)) {
+        if (!repository.existsById(id)) {
             throw new WorkoutDayNotFoundException(id);
         }
-        workoutDayRepository.deleteById(id);
+        repository.deleteById(id);
+    }
+
+    private List<WorkoutExercise> buildExercises(WorkoutDay workoutDay, List<WorkoutExerciseCreateRequest> requests) {
+        List<WorkoutExercise> exercises = new ArrayList<>();
+        for (var exerciseReq : requests) {
+            Exercise exercise = exerciseRepository.findById(exerciseReq.exerciseId())
+                    .orElseThrow(() -> new ExerciseNotFoundException(exerciseReq.exerciseId()));
+
+            WorkoutExercise we = new WorkoutExercise();
+            we.setWorkoutDay(workoutDay);
+            we.setExercise(exercise);
+            we.setSets(exerciseReq.sets());
+            we.setReps(exerciseReq.reps());
+            we.setWeightKg(exerciseReq.weightKg() != null ? exerciseReq.weightKg() : 0.0);
+            we.setDurationMinutes(exerciseReq.durationMinutes());
+            exercises.add(we);
+        }
+        return exercises;
     }
 }

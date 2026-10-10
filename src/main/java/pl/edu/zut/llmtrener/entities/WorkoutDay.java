@@ -12,6 +12,7 @@ import java.util.List;
 @Setter
 @Getter
 @Entity
+@Table(name = "workout_days")
 public class WorkoutDay {
 
     @Id
@@ -30,7 +31,7 @@ public class WorkoutDay {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private WorkoutStatus status = WorkoutStatus.PLANNED;
+    private WorkoutStatus status;
 
     private Integer rpe;
     private String userFeedback;
@@ -44,7 +45,7 @@ public class WorkoutDay {
         this.user = user;
         this.date = date;
         this.name = name;
-        this.status = status != null ? status : WorkoutStatus.PLANNED;
+        this.status = status;
         this.rpe = rpe;
         this.userFeedback = userFeedback;
     }

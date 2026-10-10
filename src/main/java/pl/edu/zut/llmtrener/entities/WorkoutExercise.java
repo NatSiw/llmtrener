@@ -7,6 +7,7 @@ import lombok.Setter;
 @Setter
 @Getter
 @Entity
+@Table(name = "workout_exercises")
 public class WorkoutExercise {
 
     @Id
@@ -25,7 +26,7 @@ public class WorkoutExercise {
     private Integer reps;
 
     @Column(nullable = false)
-    private Double weightKg = 0.0;
+    private Double weightKg;
 
     private Integer durationMinutes;
 
@@ -36,7 +37,7 @@ public class WorkoutExercise {
         this.exercise = exercise;
         this.sets = sets;
         this.reps = reps;
-        this.weightKg = weightKg != null ? weightKg : 0.0;
+        this.weightKg = weightKg;
         this.durationMinutes = durationMinutes;
     }
 }

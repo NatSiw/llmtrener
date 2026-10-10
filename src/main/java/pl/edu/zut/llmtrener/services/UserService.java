@@ -1,5 +1,6 @@
 package pl.edu.zut.llmtrener.services;
 
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.edu.zut.llmtrener.dtos.user.UserCreateRequest;
@@ -17,9 +18,11 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository repository;
+    private final BCryptPasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository repository) {
+    public UserService(UserRepository repository, BCryptPasswordEncoder passwordEncoder) {
         this.repository = repository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public List<UserResponse> getAllUsers() {
@@ -33,44 +36,44 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponse createUser(UserCreateRequest user) {
-        String normalizedEmail = user.email().trim().toLowerCase();
+    public UserResponse createUser(UserCreateRequest request) {
+        String normalizedEmail = request.email().trim().toLowerCase();
         if (repository.existsByEmail(normalizedEmail)) {
             throw new EmailAlreadyExistsException(normalizedEmail);
         }
 
         User newUser = new User();
-        newUser.setName(user.name());
+        newUser.setName(request.name());
         newUser.setEmail(normalizedEmail);
-        newUser.setPassword(user.password());
-        newUser.setGender(user.gender());
-        newUser.setBirthDate(user.birthDate());
-        newUser.setHeight(user.height());
-        newUser.setWeight(user.weight());
-        newUser.setGoal(user.goal());
-        newUser.setAdvancementLevel(user.advancementLevel());
+        newUser.setPassword(passwordEncoder.encode(request.password()));
+        newUser.setGender(request.gender());
+        newUser.setBirthDate(request.birthDate());
+        newUser.setHeight(request.height());
+        newUser.setWeight(request.weight());
+        newUser.setGoal(request.goal());
+        newUser.setAdvancementLevel(request.advancementLevel());
         newUser.setRole(Role.USER);
         return UserResponse.fromEntity(repository.save(newUser));
     }
 
     @Transactional
-    public UserResponse updateUser(Long id, UserUpdateRequest updatedUser) {
+    public UserResponse updateUser(Long id, UserUpdateRequest request) {
         User user = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
 
-        String normalizedEmail = updatedUser.email().trim().toLowerCase();
+        String normalizedEmail = request.email().trim().toLowerCase();
         if (!user.getEmail().equalsIgnoreCase(normalizedEmail) && repository.existsByEmail(normalizedEmail)) {
             throw new EmailAlreadyExistsException(normalizedEmail);
         }
 
-        user.setName(updatedUser.name());
+        user.setName(request.name());
         user.setEmail(normalizedEmail);
-        user.setGender(updatedUser.gender());
-        user.setBirthDate(updatedUser.birthDate());
-        user.setHeight(updatedUser.height());
-        user.setWeight(updatedUser.weight());
-        user.setGoal(updatedUser.goal());
-        user.setAdvancementLevel(updatedUser.advancementLevel());
+        user.setGender(request.gender());
+        user.setBirthDate(request.birthDate());
+        user.setHeight(request.height());
+        user.setWeight(request.weight());
+        user.setGoal(request.goal());
+        user.setAdvancementLevel(request.advancementLevel());
         return UserResponse.fromEntity(repository.save(user));
     }
 
