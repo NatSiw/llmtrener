@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.edu.zut.llmtrener.dtos.user.LoginRequest;
+import pl.edu.zut.llmtrener.dtos.user.UserResponse;
 import pl.edu.zut.llmtrener.services.AuthService;
 
 @RestController
@@ -19,9 +20,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    //return token change to login response
-    public ResponseEntity<String> login(@Valid @RequestBody LoginRequest request) {
-        //testing
+    public ResponseEntity<UserResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(service.login(request));
     }
 }
