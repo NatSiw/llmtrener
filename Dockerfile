@@ -6,5 +6,5 @@ COPY .mvn .mvn
 COPY pom.xml .
 COPY src src
 
-RUN ./mvnw clean package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 ./mvnw clean package -DskipTests
 CMD ["java", "-jar", "target/llmtrener-0.0.1-SNAPSHOT.jar"]

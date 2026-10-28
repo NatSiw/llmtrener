@@ -25,6 +25,22 @@ public class UserController {
         return ResponseEntity.ok(service.getAllUsers());
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getMe() {
+        return ResponseEntity.ok(service.getMe());
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<UserResponse> updateMe(@Valid @RequestBody UserUpdateRequest request) {
+        return ResponseEntity.ok(service.updateMe(request));
+    }
+
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteMe() {
+        service.deleteMe();
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> getUser(@PathVariable Long id) {
         return ResponseEntity.ok(service.getUserById(id));

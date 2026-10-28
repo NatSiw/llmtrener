@@ -1,5 +1,8 @@
 package pl.edu.zut.llmtrener.services;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -83,5 +86,25 @@ public class UserService {
             throw new UserNotFoundException(id);
         }
         repository.deleteById(id);
+    }
+
+    public UserResponse getMe() {
+        return getUserById(getLoggedInUserId());
+    }
+
+    @Transactional
+    public UserResponse updateMe(UserUpdateRequest request) {
+        return updateUser(getLoggedInUserId(), request);
+    }
+
+    @Transactional
+    public void deleteMe() {
+        deleteUser(getLoggedInUserId());
+    }
+
+    private Long getLoggedInUserId() {
+        SecurityContext context = SecurityContextHolder.getContext();
+        Authentication authentication = context.getAuthentication();
+        return (Long) authentication.getPrincipal();
     }
 }

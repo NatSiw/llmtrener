@@ -28,6 +28,11 @@ public class HealthStatusController {
         return ResponseEntity.ok(service.getAllHealthStatuses());
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<List<HealthStatusResponse>> getMyHealthStatuses() {
+        return ResponseEntity.ok(service.getMyHealthStatuses());
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<HealthStatusResponse> getHealthStatus(@PathVariable Long id) {
         return ResponseEntity.ok(service.getHealthStatusById(id));

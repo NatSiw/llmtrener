@@ -1,5 +1,8 @@
 package pl.edu.zut.llmtrener.services;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayCreateRequest;
@@ -55,6 +58,13 @@ public class WorkoutDayService {
         return repository.findByUserId(userId).stream()
                 .map(WorkoutDayResponse::fromEntity)
                 .toList();
+    }
+
+    public List<WorkoutDayResponse> getMyWorkoutDays() {
+        SecurityContext context = SecurityContextHolder.getContext();
+        Authentication authentication = context.getAuthentication();
+        Long userId = (Long) authentication.getPrincipal();
+        return getWorkoutDaysByUserId(userId);
     }
 
     @Transactional

@@ -34,6 +34,11 @@ public class WorkoutDayController {
         return ResponseEntity.ok(service.getWorkoutDayById(id));
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<List<WorkoutDayResponse>> getMyWorkoutDays() {
+        return ResponseEntity.ok(service.getMyWorkoutDays());
+    }
+
     @PostMapping
     public ResponseEntity<WorkoutDayResponse> createWorkoutDay(@Valid @RequestBody WorkoutDayCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.createWorkoutDay(request));

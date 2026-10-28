@@ -1,5 +1,8 @@
 package pl.edu.zut.llmtrener.services;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusCreateRequest;
@@ -45,6 +48,13 @@ public class HealthStatusService {
         return repository.findByUserId(userId).stream()
                 .map(HealthStatusResponse::fromEntity)
                 .toList();
+    }
+
+    public List<HealthStatusResponse> getMyHealthStatuses() {
+        SecurityContext context = SecurityContextHolder.getContext();
+        Authentication authentication = context.getAuthentication();
+        Long userId = (Long) authentication.getPrincipal();
+        return getHealthStatusesByUserId(userId);
     }
 
     @Transactional
