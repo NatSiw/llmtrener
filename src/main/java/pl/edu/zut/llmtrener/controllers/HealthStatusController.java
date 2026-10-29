@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusCreateRequest;
 import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusResponse;
 import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusUpdateRequest;
+import pl.edu.zut.llmtrener.dtos.healthstatus.MyHealthStatusCreateRequest;
 import pl.edu.zut.llmtrener.services.HealthStatusService;
 
 import java.util.List;
@@ -31,6 +32,22 @@ public class HealthStatusController {
     @GetMapping("/me")
     public ResponseEntity<List<HealthStatusResponse>> getMyHealthStatuses() {
         return ResponseEntity.ok(service.getMyHealthStatuses());
+    }
+
+    @PostMapping("/me")
+    public ResponseEntity<HealthStatusResponse> createMyHealthStatus(@Valid @RequestBody MyHealthStatusCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createMyHealthStatus(request));
+    }
+
+    @PutMapping("/me/{id}")
+    public ResponseEntity<HealthStatusResponse> updateMyHealthStatus(@PathVariable Long id, @Valid @RequestBody HealthStatusUpdateRequest request) {
+        return ResponseEntity.ok(service.updateMyHealthStatus(id, request));
+    }
+
+    @DeleteMapping("/me/{id}")
+    public ResponseEntity<Void> deleteMyHealthStatus(@PathVariable Long id) {
+        service.deleteMyHealthStatus(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")

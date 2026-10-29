@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayUpdateRequest;
+import pl.edu.zut.llmtrener.dtos.workoutday.MyWorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutexercise.WorkoutExerciseCreateRequest;
 import pl.edu.zut.llmtrener.entities.Exercise;
 import pl.edu.zut.llmtrener.entities.User;
@@ -61,10 +62,33 @@ public class WorkoutDayService {
     }
 
     public List<WorkoutDayResponse> getMyWorkoutDays() {
-        SecurityContext context = SecurityContextHolder.getContext();
-        Authentication authentication = context.getAuthentication();
-        Long userId = (Long) authentication.getPrincipal();
-        return getWorkoutDaysByUserId(userId);
+        return getWorkoutDaysByUserId(getLoggedInUserId());
+    }
+
+    @Transactional
+    public WorkoutDayResponse createMyWorkoutDay(MyWorkoutDayCreateRequest request) {
+        WorkoutDayCreateRequest createRequest = new WorkoutDayCreateRequest(
+                getLoggedInUserId(),
+                request.date(),
+                request.name(),
+                request.status(),
+                request.rpe(),
+                request.userFeedback(),
+                request.exercises()
+        );
+        return createWorkoutDay(createRequest);
+    }
+
+    @Transactional
+    public WorkoutDayResponse updateMyWorkoutDay(Long id, WorkoutDayUpdateRequest request) {
+        checkIfWorkoutDayBelongsToUser(id);
+        return updateWorkoutDay(id, request);
+    }
+
+    @Transactional
+    public void deleteMyWorkoutDay(Long id) {
+        checkIfWorkoutDayBelongsToUser(id);
+        deleteWorkoutDay(id);
     }
 
     @Transactional
@@ -128,5 +152,17 @@ public class WorkoutDayService {
             exercises.add(we);
         }
         return exercises;
+    }
+
+    private void checkIfWorkoutDayBelongsToUser(Long id) {
+        if (!repository.existsByIdAndUserId(id, getLoggedInUserId())) {
+            throw new WorkoutDayNotFoundException(id);
+        }
+    }
+
+    private Long getLoggedInUserId() {
+        SecurityContext context = SecurityContextHolder.getContext();
+        Authentication authentication = context.getAuthentication();
+        return (Long) authentication.getPrincipal();
     }
 }

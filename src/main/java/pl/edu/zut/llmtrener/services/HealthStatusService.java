@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusCreateRequest;
 import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusResponse;
 import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusUpdateRequest;
+import pl.edu.zut.llmtrener.dtos.healthstatus.MyHealthStatusCreateRequest;
 import pl.edu.zut.llmtrener.entities.HealthStatus;
 import pl.edu.zut.llmtrener.entities.User;
 import pl.edu.zut.llmtrener.exceptions.HealthStatusAlreadyExistsException;
@@ -51,10 +52,31 @@ public class HealthStatusService {
     }
 
     public List<HealthStatusResponse> getMyHealthStatuses() {
-        SecurityContext context = SecurityContextHolder.getContext();
-        Authentication authentication = context.getAuthentication();
-        Long userId = (Long) authentication.getPrincipal();
-        return getHealthStatusesByUserId(userId);
+        return getHealthStatusesByUserId(getLoggedInUserId());
+    }
+
+    @Transactional
+    public HealthStatusResponse createMyHealthStatus(MyHealthStatusCreateRequest request) {
+        HealthStatusCreateRequest createRequest = new HealthStatusCreateRequest(
+                getLoggedInUserId(),
+                request.date(),
+                request.wellbeing(),
+                request.sleepQuality(),
+                request.physicalExhaustion()
+        );
+        return createHealthStatus(createRequest);
+    }
+
+    @Transactional
+    public HealthStatusResponse updateMyHealthStatus(Long id, HealthStatusUpdateRequest request) {
+        checkIfHealthStatusBelongsToUser(id);
+        return updateHealthStatus(id, request);
+    }
+
+    @Transactional
+    public void deleteMyHealthStatus(Long id) {
+        checkIfHealthStatusBelongsToUser(id);
+        deleteHealthStatus(id);
     }
 
     @Transactional
@@ -100,5 +122,17 @@ public class HealthStatusService {
             throw new HealthStatusNotFoundException(id);
         }
         repository.deleteById(id);
+    }
+
+    private void checkIfHealthStatusBelongsToUser(Long id) {
+        if (!repository.existsByIdAndUserId(id, getLoggedInUserId())) {
+            throw new HealthStatusNotFoundException(id);
+        }
+    }
+
+    private Long getLoggedInUserId() {
+        SecurityContext context = SecurityContextHolder.getContext();
+        Authentication authentication = context.getAuthentication();
+        return (Long) authentication.getPrincipal();
     }
 }

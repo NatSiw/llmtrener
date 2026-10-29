@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayUpdateRequest;
+import pl.edu.zut.llmtrener.dtos.workoutday.MyWorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.services.WorkoutDayService;
 
 import java.util.List;
@@ -37,6 +38,22 @@ public class WorkoutDayController {
     @GetMapping("/me")
     public ResponseEntity<List<WorkoutDayResponse>> getMyWorkoutDays() {
         return ResponseEntity.ok(service.getMyWorkoutDays());
+    }
+
+    @PostMapping("/me")
+    public ResponseEntity<WorkoutDayResponse> createMyWorkoutDay(@Valid @RequestBody MyWorkoutDayCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createMyWorkoutDay(request));
+    }
+
+    @PutMapping("/me/{id}")
+    public ResponseEntity<WorkoutDayResponse> updateMyWorkoutDay(@PathVariable Long id, @Valid @RequestBody WorkoutDayUpdateRequest request) {
+        return ResponseEntity.ok(service.updateMyWorkoutDay(id, request));
+    }
+
+    @DeleteMapping("/me/{id}")
+    public ResponseEntity<Void> deleteMyWorkoutDay(@PathVariable Long id) {
+        service.deleteMyWorkoutDay(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping
