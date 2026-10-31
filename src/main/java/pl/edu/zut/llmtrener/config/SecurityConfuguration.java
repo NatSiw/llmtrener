@@ -6,6 +6,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 
 @Configuration
 public class SecurityConfuguration {
@@ -23,9 +24,9 @@ public class SecurityConfuguration {
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/users").permitAll()
                         .requestMatchers(HttpMethod.GET, "/exercises/**").authenticated()
-                        .requestMatchers("/users/me", "/health-statuses/me/**", "/workout-days/me/**").authenticated()
-                        .anyRequest().hasRole("ADMIN")
-        );
+                        .requestMatchers("/users/me/**", "/health-statuses/me/**", "/workout-days/me/**").authenticated()
+                        .anyRequest().hasRole("ADMIN"))
+                .logout(logout -> logout.logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler()).logoutUrl("/auth/logout"));
         return http.build();
     }
 }

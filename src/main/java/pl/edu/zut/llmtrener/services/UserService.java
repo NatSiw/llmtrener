@@ -6,6 +6,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pl.edu.zut.llmtrener.dtos.user.ChangePasswordRequest;
 import pl.edu.zut.llmtrener.dtos.user.UserCreateRequest;
 import pl.edu.zut.llmtrener.dtos.user.UserResponse;
 import pl.edu.zut.llmtrener.dtos.user.UserUpdateRequest;
@@ -13,6 +14,7 @@ import pl.edu.zut.llmtrener.entities.User;
 import pl.edu.zut.llmtrener.entities.enums.Role;
 import pl.edu.zut.llmtrener.exceptions.EmailAlreadyExistsException;
 import pl.edu.zut.llmtrener.exceptions.UserNotFoundException;
+import pl.edu.zut.llmtrener.exceptions.WrongCredentialsException;
 import pl.edu.zut.llmtrener.repositories.UserRepository;
 
 import java.util.List;
@@ -106,5 +108,19 @@ public class UserService {
         SecurityContext context = SecurityContextHolder.getContext();
         Authentication authentication = context.getAuthentication();
         return (Long) authentication.getPrincipal();
+    }
+
+    @Transactional
+    public void updateMyPassword(ChangePasswordRequest request) {
+        Long userId = getLoggedInUserId();
+        User user = repository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
+            throw new WrongCredentialsException();
+        }
+
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        repository.save(user);
     }
 }

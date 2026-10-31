@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import pl.edu.zut.llmtrener.dtos.user.ChangePasswordRequest;
 import pl.edu.zut.llmtrener.dtos.user.UserCreateRequest;
 import pl.edu.zut.llmtrener.dtos.user.UserResponse;
 import pl.edu.zut.llmtrener.dtos.user.UserUpdateRequest;
@@ -54,6 +55,12 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest request) {
         return ResponseEntity.ok(service.updateUser(id, request));
+    }
+
+    @PutMapping("/me/password")
+    public ResponseEntity<Void> updateMyPassword(@Valid @RequestBody ChangePasswordRequest request) {
+        service.updateMyPassword(request);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
