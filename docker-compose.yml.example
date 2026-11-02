@@ -14,6 +14,7 @@ services:
     depends_on:
       - db
     environment:
-      - POSTGRES_USER= # The PostgreSQL user
+      - POSTGRES_USER= # The PostgreSQL userdds
       - POSTGRES_PASSWORD= # The PostgreSQL password
       - POSTGRES_DB= # The PostgreSQL database
+      - GEMINI_API_KEY= # Gemini API key
