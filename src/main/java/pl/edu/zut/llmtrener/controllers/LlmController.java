@@ -1,8 +1,9 @@
 package pl.edu.zut.llmtrener.controllers;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import pl.edu.zut.llmtrener.dtos.llm.PlanUsersPreferencesRequest;
 import pl.edu.zut.llmtrener.services.LlmService;
 
 @RestController
@@ -15,9 +16,8 @@ public class LlmController {
         this.service = service;
     }
 
-    @GetMapping()
-    String getMessage() {
-        return service.getMessage("say hello in polish");
+    @PostMapping("/plan")
+    public ResponseEntity<String> generatePlan(@Valid @RequestBody PlanUsersPreferencesRequest request) {
+        return ResponseEntity.ok(service.generatePlan(request));
     }
-
 }
