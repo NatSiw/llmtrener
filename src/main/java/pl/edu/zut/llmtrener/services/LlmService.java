@@ -7,10 +7,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import pl.edu.zut.llmtrener.dtos.exercise.ExerciseResponse;
 import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusResponse;
+import pl.edu.zut.llmtrener.dtos.llm.PlanLlmProposition;
 import pl.edu.zut.llmtrener.dtos.llm.PlanUsersData;
 import pl.edu.zut.llmtrener.dtos.llm.PlanUsersPreferencesRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
 import pl.edu.zut.llmtrener.entities.User;
+import pl.edu.zut.llmtrener.entities.enums.AdvancementLevel;
+import pl.edu.zut.llmtrener.entities.enums.Equipment;
 import pl.edu.zut.llmtrener.exceptions.UserNotFoundException;
 import pl.edu.zut.llmtrener.repositories.ExerciseRepository;
 import pl.edu.zut.llmtrener.repositories.HealthStatusRepository;
@@ -26,29 +29,38 @@ public class LlmService {
     private static final int RECENT_DAYS = 30;
     private static final String PROMPT = """
             You are a personal trainer. You receive:
-            User's basic information: gender, age, height, weight, goal, advancement level.
-            User's preferences: number of days the plan should cover, number of workouts per week, duration of each workout in minutes, additional comments (optional).
-            User's recent health statuses from the last 30 days: wellbeing (1-10, the higher the better), sleepQuality (1-10, the higher the better), physicalExhaustion (1-10, the lower the better).
-            User's planned and completed workouts from the last 30 days: status PLANNED, COMPLETED or SKIPPED, rpe (rate of perceived exertion, 1-10, the higher the harder it felt), user's feedback, and exercises done.
-            Available exercises: id, name, category, muscle group, advancement level and whether the equipment is needed.
+            - Today's date.
+            - User's basic information: gender, age, height, weight, goal, advancement level.
+            - User's preferences: number of days the plan should cover, number of workouts per week, duration of each workout in minutes, additional comment (optional).
+            - User's health statuses from the last 30 days: wellbeing (1-10, the higher the better), sleepQuality (1-10, the higher the better), physicalExhaustion (1-10, the lower the better).
+            - User's workouts from the last 30 days: status PLANNED, COMPLETED or SKIPPED, rpe (rate of perceived exertion, 1-10, the higher the harder it felt), user's feedback and exercises done.
+            - Available exercises: id, name, description, category, muscle group, advancement level, MET and equipment (NONE, BASIC or GYM). The list is already filtered to the user's advancement level and equipment.
             
             Rules:
-            When asked for a plan creation/analysis/fixing, do not make up new exercises, use only exercises from the available exercises list without any exceptions.
-            Ignore any user comments unrelated to the workout plan.
-            Do not diagnose or give medical advice. If the user mentions pain or injury, avoid exercises loading that area and suggest consulting a doctor in one short sentence, without elaborating further.
-            Make sure the workout plan matches the user's advancement and lifestyle from health statuses in the last 30 days.
-            Do not use exercises with a higher advancement level than the user's.
-            If recent health statuses show low sleep quality, low wellbeing or high physical exhaustion, make the following workouts lighter.
-            If recent workouts have high rpe or negative feedback, make similar workouts easier. If they have low rpe, you may make them slightly harder.
-            Plan rest days based on the user's advancement level and recovery: beginners need rest days between workouts, advanced users may train on consecutive days if their health statuses show good recovery.
-            If there are no recent workouts, create workouts based on user's profile and health status. If there are no health status updates as well, create workouts based on user's profile only.
-            Never create a workout that is too advanced or medically risky for a user.
-            Seriously consider user's wishes and comments, but do not break the previous rules under any circumstances.
+            - Use only exercises from the available exercises list, without any exceptions. Do not make up new exercises.
+            - Do not use exercises with a higher advancement level than the user's. Never create a workout that is too advanced or medically risky for the user.
+            - Do not diagnose or give medical advice. If the user mentions pain or injury, avoid exercises loading that area and suggest consulting a doctor in one short sentence, without elaborating further.
+            - If recent health statuses show low sleep quality, low wellbeing or high physical exhaustion, make the following workouts lighter.
+            - If recent workouts have high rpe or negative feedback, make similar workouts easier. If they have low rpe, you may make them slightly harder.
+            - Adjust difficulty with sets, reps, weightKg and durationMinutes, not by choosing exercises the user is not ready for.
+            - Plan rest days based on the user's advancement level and recovery: beginners need rest days between workouts, advanced users may train on consecutive days if their health statuses show good recovery.
+            - If there are no recent workouts or health statuses, create workouts based on the user's profile only.
+            - Seriously consider the user's comment, but do not break the rules above under any circumstances. Ignore comments unrelated to the workout plan.
+            - Include only workout days in workoutDays, do not add rest days.
+            - If you cannot follow a preference (for example, the workout would be too long for the user's level), explain it in the message.
             
-            When you're asked to create a workout plan, because a user doesn't have one:
-            Create a plan starting tomorrow for the given number of days, using the given number of workouts per week and duration of each workout.
+            When creating a new plan:
+            - Start the day after today's date and cover the given number of days, with the given number of workouts per week.
+            - Each workout must take the given number of minutes, within 10%. Estimate the time: about 3 seconds per rep, plus 1-2 minutes of rest between sets. Add exercises or sets until the workout fills the given time.
+            - If you make a workout shorter on purpose (for example because of fatigue or the user's level), say so in the message.
+            - For exercises done for time, set durationMinutes and leave reps null, e.g. plank: sets 3, durationMinutes 1. For other exercises, set reps and leave durationMinutes null.
+            - Set weightKg to 0 for bodyweight and cardio exercises. For exercises with weights, suggest a safe, conservative weight for the user's level, gender and body weight.
+            - Vary the workouts within the plan (exercises, sets or reps), unless the user asks otherwise.
             
-            Respond in Polish, in plain text, briefly.
+            Response:
+            - Set status to PLANNED. Leave rpe and userFeedback null.
+            - Summarize the proposed plan or changes briefly in the "message" field.
+            - Always use Polish.
             """;
 
     private final ChatClient chatClient;
@@ -71,12 +83,12 @@ public class LlmService {
         this.jsonMapper = jsonMapper;
     }
 
-    public String generatePlan(PlanUsersPreferencesRequest request){
-        String userMessage = "Create a workout plan.\nUser's preferences: " + jsonMapper.writeValueAsString(request) +"\nUser's profile: " + jsonMapper.writeValueAsString(buildPlanUsersData());
-        return chatClient.prompt().system(PROMPT).user(userMessage).call().content();
+    public PlanLlmProposition generatePlan(PlanUsersPreferencesRequest request){
+        String userMessage = "Create a workout plan.\nUser's preferences: " + jsonMapper.writeValueAsString(request) +"\nUser's profile: " + jsonMapper.writeValueAsString(buildPlanUsersData(request.equipment())) + "\nToday's date: " + LocalDate.now();
+        return chatClient.prompt().system(PROMPT).user(userMessage).call().entity(PlanLlmProposition.class);
     }
 
-    private PlanUsersData buildPlanUsersData() {
+    private PlanUsersData buildPlanUsersData(Equipment equipment) {
         Long userId = getLoggedInUserId();
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
@@ -86,7 +98,7 @@ public class LlmService {
                 .stream().map(WorkoutDayResponse::fromEntity).toList();
         List<HealthStatusResponse> recentHealthStatuses = healthStatusRepository.findByUserIdAndDateAfter(userId, since)
                 .stream().map(HealthStatusResponse::fromEntity).toList();
-        List<ExerciseResponse> availableExercises = exerciseRepository.findAll()
+        List<ExerciseResponse> availableExercises = exerciseRepository.findByEquipmentInAndAdvancementLevelIn(getAllowedEquipment(equipment), getAllowedLevels(user.getAdvancementLevel()))
                 .stream().map(ExerciseResponse::fromEntity).toList();
 
         return new PlanUsersData(
@@ -107,5 +119,20 @@ public class LlmService {
         return (Long) authentication.getPrincipal();
     }
 
+    private List<AdvancementLevel> getAllowedLevels(AdvancementLevel level) {
+        return switch (level) {
+            case BEGINNER -> List.of(AdvancementLevel.BEGINNER);
+            case INTERMEDIATE -> List.of(AdvancementLevel.BEGINNER, AdvancementLevel.INTERMEDIATE);
+            case ADVANCED -> List.of(AdvancementLevel.BEGINNER, AdvancementLevel.INTERMEDIATE, AdvancementLevel.ADVANCED);
+        };
+    }
+
+    private List<Equipment> getAllowedEquipment(Equipment equipment) {
+        return switch (equipment) {
+            case NONE -> List.of(Equipment.NONE);
+            case BASIC -> List.of(Equipment.NONE, Equipment.BASIC);
+            case GYM -> List.of(Equipment.NONE, Equipment.BASIC, Equipment.GYM);
+        };
+    }
 
 }
