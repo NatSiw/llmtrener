@@ -80,6 +80,13 @@ public class WorkoutDayService {
     }
 
     @Transactional
+    public List<WorkoutDayResponse> createMyWorkoutPlan(List<MyWorkoutDayCreateRequest> requests) {
+        return requests.stream()
+                .map(this::createMyWorkoutDay)
+                .toList();
+    }
+
+    @Transactional
     public WorkoutDayResponse updateMyWorkoutDay(Long id, WorkoutDayUpdateRequest request) {
         checkIfWorkoutDayBelongsToUser(id);
         return updateWorkoutDay(id, request);
