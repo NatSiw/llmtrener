@@ -3,6 +3,7 @@ package pl.edu.zut.llmtrener.controllers;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import pl.edu.zut.llmtrener.dtos.llm.PlanLlmProposition;
 import pl.edu.zut.llmtrener.dtos.llm.PlanUsersPreferencesRequest;
 import pl.edu.zut.llmtrener.services.LlmService;
 
@@ -17,7 +18,7 @@ public class LlmController {
     }
 
     @PostMapping("/plan")
-    public ResponseEntity<String> generatePlan(@Valid @RequestBody PlanUsersPreferencesRequest request) {
+    public ResponseEntity<PlanLlmProposition> generatePlan(@Valid @RequestBody PlanUsersPreferencesRequest request) {
         return ResponseEntity.ok(service.generatePlan(request));
     }
 }
