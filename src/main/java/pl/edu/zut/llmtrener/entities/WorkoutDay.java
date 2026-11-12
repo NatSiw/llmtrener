@@ -49,4 +49,11 @@ public class WorkoutDay {
         this.rpe = rpe;
         this.userFeedback = userFeedback;
     }
+
+    public long getEstimatedKcal() {
+        double kcal = exercises.stream()
+                .mapToDouble(e -> e.getExercise().getMet() * user.getWeight() * e.getEstimatedMinutes() / 60.0)
+                .sum();
+        return Math.round(kcal);
+    }
 }

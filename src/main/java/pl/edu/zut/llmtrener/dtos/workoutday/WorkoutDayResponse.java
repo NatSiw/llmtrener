@@ -15,7 +15,8 @@ public record WorkoutDayResponse(
         WorkoutStatus status,
         Integer rpe,
         String userFeedback,
-        List<WorkoutExerciseResponse> exercises
+        List<WorkoutExerciseResponse> exercises,
+        long estimatedKcal
 ) {
     public static WorkoutDayResponse fromEntity(WorkoutDay workoutDay) {
         return new WorkoutDayResponse(
@@ -28,7 +29,8 @@ public record WorkoutDayResponse(
                 workoutDay.getUserFeedback(),
                 workoutDay.getExercises() != null
                         ? workoutDay.getExercises().stream().map(WorkoutExerciseResponse::fromEntity).toList()
-                        : List.of()
+                        : List.of(),
+                workoutDay.getEstimatedKcal()
         );
     }
 }

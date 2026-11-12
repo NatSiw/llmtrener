@@ -10,6 +10,8 @@ import lombok.Setter;
 @Table(name = "workout_exercises")
 public class WorkoutExercise {
 
+    private static final int SECONDS_PER_REP = 3;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -39,5 +41,16 @@ public class WorkoutExercise {
         this.reps = reps;
         this.weightKg = weightKg;
         this.durationMinutes = durationMinutes;
+    }
+
+    public double getEstimatedMinutes() {
+        int setsCount = sets != null ? sets : 1;
+        if (durationMinutes != null) {
+            return setsCount * durationMinutes;
+        }
+        if (reps != null) {
+            return setsCount * reps * SECONDS_PER_REP / 60.0;
+        }
+        return 0;
     }
 }
