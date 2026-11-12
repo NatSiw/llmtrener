@@ -51,11 +51,6 @@ public class WorkoutDayController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.createMyWorkoutDay(request));
     }
 
-    @PostMapping("/me/plan")
-    public ResponseEntity<List<WorkoutDayResponse>> createMyWorkoutPlan(@RequestBody List<@Valid MyWorkoutDayCreateRequest> requests) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.createMyWorkoutPlan(requests));
-    }
-
     @PutMapping("/me/{id}")
     public ResponseEntity<WorkoutDayResponse> updateMyWorkoutDay(@PathVariable Long id, @Valid @RequestBody WorkoutDayUpdateRequest request) {
         return ResponseEntity.ok(service.updateMyWorkoutDay(id, request));

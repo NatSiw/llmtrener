@@ -1,24 +1,37 @@
 package pl.edu.zut.llmtrener.controllers;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pl.edu.zut.llmtrener.dtos.llm.PlanLlmProposition;
 import pl.edu.zut.llmtrener.dtos.llm.PlanUsersPreferencesRequest;
+import pl.edu.zut.llmtrener.dtos.workoutday.MyWorkoutDayCreateRequest;
+import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
 import pl.edu.zut.llmtrener.services.LlmService;
+import pl.edu.zut.llmtrener.services.WorkoutDayService;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/ai")
 public class LlmController {
 
     private final LlmService service;
+    private final WorkoutDayService workoutDayService;
 
-    public LlmController(LlmService service) {
+    public LlmController(LlmService service, WorkoutDayService workoutDayService) {
         this.service = service;
+        this.workoutDayService = workoutDayService;
     }
 
     @PostMapping("/plan")
     public ResponseEntity<PlanLlmProposition> generatePlan(@Valid @RequestBody PlanUsersPreferencesRequest request) {
-        return ResponseEntity.ok(service.generatePlan(request));
+        return ResponseEntity.ok(service.generatePlan(request, workoutDayService.getPlanStartDate()));
+    }
+
+    @PostMapping("/plan/accept")
+    public ResponseEntity<List<WorkoutDayResponse>> acceptPlan(@RequestBody List<@Valid MyWorkoutDayCreateRequest> requests) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(workoutDayService.acceptAiPlan(requests));
     }
 }

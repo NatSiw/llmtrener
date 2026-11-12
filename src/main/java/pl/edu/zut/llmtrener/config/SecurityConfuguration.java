@@ -23,6 +23,7 @@ public class SecurityConfuguration {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/users").permitAll()
+                        .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/exercises/**").authenticated()
                         .requestMatchers("/users/me/**", "/health-statuses/me/**", "/workout-days/me/**", "/ai/**").authenticated()
                         .anyRequest().hasRole("ADMIN"))

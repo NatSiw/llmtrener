@@ -12,7 +12,6 @@ import pl.edu.zut.llmtrener.dtos.llm.PlanUsersData;
 import pl.edu.zut.llmtrener.dtos.llm.PlanUsersPreferencesRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
 import pl.edu.zut.llmtrener.entities.User;
-import pl.edu.zut.llmtrener.entities.enums.AdvancementLevel;
 import pl.edu.zut.llmtrener.entities.enums.Equipment;
 import pl.edu.zut.llmtrener.exceptions.UserNotFoundException;
 import pl.edu.zut.llmtrener.repositories.ExerciseRepository;
@@ -29,7 +28,7 @@ public class LlmService {
     private static final int RECENT_DAYS = 30;
     private static final String PROMPT = """
             You are a personal trainer. You receive:
-            - Today's date.
+            - Today's date and the plan start date.
             - User's basic information: gender, age, height, weight, goal, advancement level.
             - User's preferences: number of days the plan should cover, number of workouts per week, duration of each workout in minutes, additional comment (optional).
             - User's health statuses from the last 30 days: wellbeing (1-10, the higher the better), sleepQuality (1-10, the higher the better), physicalExhaustion (1-10, the lower the better).
@@ -50,7 +49,7 @@ public class LlmService {
             - If you cannot follow a preference (for example, more workouts per week than the user can recover from), explain it in the message.
             
             When creating a new plan:
-            - Start the day after today's date and cover the given number of days, with the given number of workouts per week.
+            - Start on the plan start date and cover the given number of days from it, with the given number of workouts per week.
             - Each workout must take the given number of minutes, within 10%. Estimate the time: about 3 seconds per rep, plus 1-2 minutes of rest between sets. Add exercises or sets until the workout fills the given time.
             - If you make a workout shorter on purpose (for example because of fatigue or the user's level), say so in the message.
             - If the requested duration is too much for the user, shorten it reasonably, not drastically. As a rough guide, not a strict limit: beginners about 60 minutes, intermediate about 90, advanced about 120. Duration may vary between days, and longer sessions are fine if they are low intensity (for example cardio).
@@ -84,8 +83,8 @@ public class LlmService {
         this.jsonMapper = jsonMapper;
     }
 
-    public PlanLlmProposition generatePlan(PlanUsersPreferencesRequest request){
-        String userMessage = "Create a workout plan.\nUser's preferences: " + jsonMapper.writeValueAsString(request) +"\nUser's profile: " + jsonMapper.writeValueAsString(buildPlanUsersData(request.equipment())) + "\nToday's date: " + LocalDate.now();
+    public PlanLlmProposition generatePlan(PlanUsersPreferencesRequest request, LocalDate planStartDate){
+        String userMessage = "Create a workout plan.\nUser's preferences: " + jsonMapper.writeValueAsString(request) +"\nUser's profile: " + jsonMapper.writeValueAsString(buildPlanUsersData(request.equipment())) + "\nToday's date: " + LocalDate.now() + "\nPlan start date: " + planStartDate;
         return chatClient.prompt().system(PROMPT).user(userMessage).call().entity(PlanLlmProposition.class);
     }
 
@@ -99,7 +98,7 @@ public class LlmService {
                 .stream().map(WorkoutDayResponse::fromEntity).toList();
         List<HealthStatusResponse> recentHealthStatuses = healthStatusRepository.findByUserIdAndDateAfter(userId, since)
                 .stream().map(HealthStatusResponse::fromEntity).toList();
-        List<ExerciseResponse> availableExercises = exerciseRepository.findByEquipmentInAndAdvancementLevelIn(getAllowedEquipment(equipment), getAllowedLevels(user.getAdvancementLevel()))
+        List<ExerciseResponse> availableExercises = exerciseRepository.findByEquipmentInAndAdvancementLevelIn(getAllowedEquipment(equipment), user.getAdvancementLevel().getAllowedLevels())
                 .stream().map(ExerciseResponse::fromEntity).toList();
 
         return new PlanUsersData(
@@ -120,14 +119,6 @@ public class LlmService {
         return (Long) authentication.getPrincipal();
     }
 
-    private List<AdvancementLevel> getAllowedLevels(AdvancementLevel level) {
-        return switch (level) {
-            case BEGINNER -> List.of(AdvancementLevel.BEGINNER);
-            case INTERMEDIATE -> List.of(AdvancementLevel.BEGINNER, AdvancementLevel.INTERMEDIATE);
-            case ADVANCED -> List.of(AdvancementLevel.BEGINNER, AdvancementLevel.INTERMEDIATE, AdvancementLevel.ADVANCED);
-        };
-    }
-
     private List<Equipment> getAllowedEquipment(Equipment equipment) {
         return switch (equipment) {
             case NONE -> List.of(Equipment.NONE);
@@ -135,5 +126,7 @@ public class LlmService {
             case GYM -> List.of(Equipment.NONE, Equipment.BASIC, Equipment.GYM);
         };
     }
+
+
 
 }

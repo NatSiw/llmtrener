@@ -15,10 +15,9 @@ import pl.edu.zut.llmtrener.entities.Exercise;
 import pl.edu.zut.llmtrener.entities.User;
 import pl.edu.zut.llmtrener.entities.WorkoutDay;
 import pl.edu.zut.llmtrener.entities.WorkoutExercise;
+import pl.edu.zut.llmtrener.entities.enums.AdvancementLevel;
 import pl.edu.zut.llmtrener.entities.enums.WorkoutStatus;
-import pl.edu.zut.llmtrener.exceptions.ExerciseNotFoundException;
-import pl.edu.zut.llmtrener.exceptions.UserNotFoundException;
-import pl.edu.zut.llmtrener.exceptions.WorkoutDayNotFoundException;
+import pl.edu.zut.llmtrener.exceptions.*;
 import pl.edu.zut.llmtrener.repositories.ExerciseRepository;
 import pl.edu.zut.llmtrener.repositories.UserRepository;
 import pl.edu.zut.llmtrener.repositories.WorkoutDayRepository;
@@ -26,6 +25,7 @@ import pl.edu.zut.llmtrener.repositories.WorkoutDayRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class WorkoutDayService {
@@ -110,7 +110,9 @@ public class WorkoutDayService {
     }
 
     @Transactional
-    public List<WorkoutDayResponse> createMyWorkoutPlan(List<MyWorkoutDayCreateRequest> requests) {
+    public List<WorkoutDayResponse> acceptAiPlan(List<MyWorkoutDayCreateRequest> requests) {
+        checkIfAiPlanMatchesUserLevel(requests);
+        checkIfAiPlanStartsOnTime(requests);
         return requests.stream()
                 .map(this::createMyWorkoutDay)
                 .toList();
@@ -202,4 +204,42 @@ public class WorkoutDayService {
         Authentication authentication = context.getAuthentication();
         return (Long) authentication.getPrincipal();
     }
+
+    private void checkIfAiPlanMatchesUserLevel(List<MyWorkoutDayCreateRequest> requests) {
+        User user = userRepository.findById(getLoggedInUserId()).orElseThrow(() -> new UserNotFoundException(getLoggedInUserId()));
+        List<AdvancementLevel> allowedLevels = user.getAdvancementLevel().getAllowedLevels();
+
+        for (MyWorkoutDayCreateRequest workout : requests) {
+            if (workout.exercises() == null) {
+                continue;
+            }
+            for (WorkoutExerciseCreateRequest exerciseRequest : workout.exercises()) {
+                Exercise exercise = exerciseRepository.findById(exerciseRequest.exerciseId())
+                        .orElseThrow(() -> new ExerciseNotFoundException(exerciseRequest.exerciseId()));
+                if (!allowedLevels.contains(exercise.getAdvancementLevel())) {
+                    throw new ExerciseTooAdvancedException(exercise.getName(), user.getAdvancementLevel());
+                }
+            }
+        }
+    }
+
+    private void checkIfAiPlanStartsOnTime(List<MyWorkoutDayCreateRequest> requests) {
+        LocalDate planStartDate = getPlanStartDate();
+        for (MyWorkoutDayCreateRequest workout : requests) {
+            if (workout.date().isBefore(planStartDate)) {
+                throw new PlanDateConflictException(workout.date(), planStartDate);
+            }
+        }
+    }
+
+    public LocalDate getPlanStartDate() {
+        Long userId = getLoggedInUserId();
+        LocalDate tomorrow = LocalDate.now().plusDays(1);
+        Optional<WorkoutDay> lastPlanned = repository.findFirstByUserIdAndStatusOrderByDateDesc(userId, WorkoutStatus.PLANNED);
+        if (lastPlanned.isPresent() && !lastPlanned.get().getDate().isBefore(tomorrow)) {
+            return lastPlanned.get().getDate().plusDays(1);
+        }
+        return tomorrow;
+    }
+
 }

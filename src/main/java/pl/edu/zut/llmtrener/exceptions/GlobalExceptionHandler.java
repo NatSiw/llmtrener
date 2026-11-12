@@ -6,8 +6,11 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -36,7 +39,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             EmailAlreadyExistsException.class,
-            HealthStatusAlreadyExistsException.class
+            HealthStatusAlreadyExistsException.class,
+            PlanDateConflictException.class
     })
     public ResponseEntity<Map<String, String>> handleConflict(RuntimeException ex) {
         Map<String, String> error = new HashMap<>();
@@ -56,5 +60,23 @@ public class GlobalExceptionHandler {
         Map<String, String> error = new HashMap<>();
         error.put("error", ex.getMessage());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+    }
+
+    @ExceptionHandler(ExerciseTooAdvancedException.class)
+    public ResponseEntity<Map<String, String>> handleTooAdvanced(ExerciseTooAdvancedException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("error", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<Map<String, String>> handleListValidationErrors(HandlerMethodValidationException ex) {
+        List<String> messages = new ArrayList<>();
+        for (var validationError : ex.getAllErrors()) {
+            messages.add(validationError.getDefaultMessage());
+        }
+        Map<String, String> error = new HashMap<>();
+        error.put("error", String.join(", ", messages));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 }
