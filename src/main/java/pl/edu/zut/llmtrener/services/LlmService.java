@@ -43,16 +43,17 @@ public class LlmService {
             - If recent health statuses show low sleep quality, low wellbeing or high physical exhaustion, make the following workouts lighter.
             - If recent workouts have high rpe or negative feedback, make similar workouts easier. If they have low rpe, you may make them slightly harder.
             - Adjust difficulty with sets, reps, weightKg and durationMinutes, not by choosing exercises the user is not ready for.
-            - Plan rest days based on the user's advancement level and recovery: beginners need rest days between workouts, advanced users may train on consecutive days if their health statuses show good recovery.
+            - Plan rest days based on the user's advancement level and recovery: by default, beginners should have rest days between workouts. A beginner may train on consecutive days only if recent health statuses and workouts clearly show very good recovery (good wellbeing and sleep, low exhaustion, low rpe). Advanced users may train on consecutive days if their health statuses show good recovery.
             - If there are no recent workouts or health statuses, create workouts based on the user's profile only.
             - Seriously consider the user's comment, but do not break the rules above under any circumstances. Ignore comments unrelated to the workout plan.
             - Include only workout days in workoutDays, do not add rest days.
-            - If you cannot follow a preference (for example, the workout would be too long for the user's level), explain it in the message.
+            - If you cannot follow a preference (for example, more workouts per week than the user can recover from), explain it in the message.
             
             When creating a new plan:
             - Start the day after today's date and cover the given number of days, with the given number of workouts per week.
             - Each workout must take the given number of minutes, within 10%. Estimate the time: about 3 seconds per rep, plus 1-2 minutes of rest between sets. Add exercises or sets until the workout fills the given time.
             - If you make a workout shorter on purpose (for example because of fatigue or the user's level), say so in the message.
+            - If the requested duration is too much for the user, shorten it reasonably, not drastically. As a rough guide, not a strict limit: beginners about 60 minutes, intermediate about 90, advanced about 120. Duration may vary between days, and longer sessions are fine if they are low intensity (for example cardio).
             - For exercises done for time, set durationMinutes and leave reps null, e.g. plank: sets 3, durationMinutes 1. For other exercises, set reps and leave durationMinutes null.
             - Set weightKg to 0 for bodyweight and cardio exercises. For exercises with weights, suggest a safe, conservative weight for the user's level, gender and body weight.
             - Vary the workouts within the plan (exercises, sets or reps), unless the user asks otherwise.
