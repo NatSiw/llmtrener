@@ -9,6 +9,7 @@ import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayUpdateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.MyWorkoutDayCreateRequest;
+import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutSummaryResponse;
 import pl.edu.zut.llmtrener.dtos.workoutexercise.WorkoutExerciseCreateRequest;
 import pl.edu.zut.llmtrener.entities.Exercise;
 import pl.edu.zut.llmtrener.entities.User;
@@ -22,11 +23,14 @@ import pl.edu.zut.llmtrener.repositories.ExerciseRepository;
 import pl.edu.zut.llmtrener.repositories.UserRepository;
 import pl.edu.zut.llmtrener.repositories.WorkoutDayRepository;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class WorkoutDayService {
+
+    private static final int SUMMARY_DAYS = 30;
 
     private final WorkoutDayRepository repository;
     private final UserRepository userRepository;
@@ -63,6 +67,32 @@ public class WorkoutDayService {
 
     public List<WorkoutDayResponse> getMyWorkoutDays() {
         return getWorkoutDaysByUserId(getLoggedInUserId());
+    }
+
+    public WorkoutSummaryResponse getMySummary() {
+        List<WorkoutDay> workouts = repository.findByUserIdAndDateAfter(getLoggedInUserId(), LocalDate.now().minusDays(SUMMARY_DAYS));
+
+        int completedWorkouts = 0;
+        int skippedWorkouts = 0;
+        long burnedKcal = 0;
+        int rpeSum = 0;
+        int rpeCount = 0;
+
+        for (WorkoutDay workout : workouts) {
+            if (workout.getStatus() == WorkoutStatus.COMPLETED) {
+                completedWorkouts++;
+                burnedKcal += workout.getEstimatedKcal();
+                if (workout.getRpe() != null) {
+                    rpeSum += workout.getRpe();
+                    rpeCount++;
+                }
+            } else if (workout.getStatus() == WorkoutStatus.SKIPPED) {
+                skippedWorkouts++;
+            }
+        }
+
+        Double averageRpe = rpeCount > 0 ? (double) rpeSum / rpeCount : null;
+        return new WorkoutSummaryResponse(completedWorkouts, skippedWorkouts, burnedKcal, averageRpe);
     }
 
     @Transactional

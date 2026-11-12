@@ -8,6 +8,7 @@ import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayUpdateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.MyWorkoutDayCreateRequest;
+import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutSummaryResponse;
 import pl.edu.zut.llmtrener.services.WorkoutDayService;
 
 import java.util.List;
@@ -38,6 +39,11 @@ public class WorkoutDayController {
     @GetMapping("/me")
     public ResponseEntity<List<WorkoutDayResponse>> getMyWorkoutDays() {
         return ResponseEntity.ok(service.getMyWorkoutDays());
+    }
+
+    @GetMapping("/me/summary")
+    public ResponseEntity<WorkoutSummaryResponse> getMySummary() {
+        return ResponseEntity.ok(service.getMySummary());
     }
 
     @PostMapping("/me")
