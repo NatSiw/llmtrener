@@ -24,7 +24,7 @@ public class SecurityConfuguration {
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/users").permitAll()
                         .requestMatchers(HttpMethod.GET, "/exercises/**").authenticated()
-                        .requestMatchers("/users/me/**", "/health-statuses/me/**", "/workout-days/me/**").authenticated()
+                        .requestMatchers("/users/me/**", "/health-statuses/me/**", "/workout-days/me/**", "/ai/**").authenticated()
                         .anyRequest().hasRole("ADMIN"))
                 .logout(logout -> logout.logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler()).logoutUrl("/auth/logout"));
         return http.build();
