@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import pl.edu.zut.llmtrener.entities.enums.AdvancementLevel;
+import pl.edu.zut.llmtrener.entities.enums.Equipment;
 import pl.edu.zut.llmtrener.entities.enums.ExerciseCategory;
 import pl.edu.zut.llmtrener.entities.enums.MuscleGroup;
 
@@ -26,5 +27,6 @@ public record ExerciseCreateRequest(
         @Positive(message = "MET must be greater than 0")
         Double met,
 
-        boolean equipmentNeeded
+        @NotNull(message = "Equipment cannot be null")
+        Equipment equipment
 ) {}

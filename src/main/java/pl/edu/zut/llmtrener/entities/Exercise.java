@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import pl.edu.zut.llmtrener.entities.enums.AdvancementLevel;
+import pl.edu.zut.llmtrener.entities.enums.Equipment;
 import pl.edu.zut.llmtrener.entities.enums.ExerciseCategory;
 import pl.edu.zut.llmtrener.entities.enums.MuscleGroup;
 
@@ -40,21 +41,22 @@ public class Exercise {
     @Column(nullable = false)
     private Double met;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private boolean equipmentNeeded;
+    private Equipment equipment;
 
     @OneToMany(mappedBy = "exercise", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<WorkoutExercise> workoutExercises = new ArrayList<>();
 
     public Exercise() {}
 
-    public Exercise(String name, String description, ExerciseCategory category, MuscleGroup muscleGroup, AdvancementLevel advancementLevel, Double met, boolean equipmentNeeded) {
+    public Exercise(String name, String description, ExerciseCategory category, MuscleGroup muscleGroup, AdvancementLevel advancementLevel, Double met, Equipment equipment) {
         this.name = name;
         this.description = description;
         this.category = category;
         this.muscleGroup = muscleGroup;
         this.advancementLevel = advancementLevel;
         this.met = met;
-        this.equipmentNeeded = equipmentNeeded;
+        this.equipment = equipment;
     }
 }

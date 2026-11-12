@@ -8,6 +8,7 @@ import pl.edu.zut.llmtrener.entities.User;
 import pl.edu.zut.llmtrener.entities.WorkoutDay;
 import pl.edu.zut.llmtrener.entities.WorkoutExercise;
 import pl.edu.zut.llmtrener.entities.enums.AdvancementLevel;
+import pl.edu.zut.llmtrener.entities.enums.Equipment;
 import pl.edu.zut.llmtrener.entities.enums.ExerciseCategory;
 import pl.edu.zut.llmtrener.entities.enums.FitnessGoal;
 import pl.edu.zut.llmtrener.entities.enums.Gender;
@@ -100,16 +101,16 @@ public class DataInitializer implements CommandLineRunner {
 
     private List<Exercise> createExercises() {
         List<Exercise> exercises = List.of(
-                new Exercise("Pompki", "Klasyczne pompki w podporze przodem", ExerciseCategory.STRENGTH, MuscleGroup.CHEST, AdvancementLevel.BEGINNER, 3.8, false),
-                new Exercise("Wyciskanie sztangi", "Wyciskanie sztangi leżąc na ławce płaskiej", ExerciseCategory.STRENGTH, MuscleGroup.CHEST, AdvancementLevel.INTERMEDIATE, 6.0, true),
-                new Exercise("Przysiady z masą ciała", "Klasyczne przysiady bez obciążenia", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 5.0, false),
-                new Exercise("Martwy ciąg", "Podnoszenie sztangi z ziemi", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.ADVANCED, 6.0, true),
-                new Exercise("Podciąganie na drążku", "Podciąganie nachwytem", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.INTERMEDIATE, 8.0, true),
-                new Exercise("Deska (Plank)", "Utrzymanie pozycji podporu na przedramionach", ExerciseCategory.STRENGTH, MuscleGroup.CORE, AdvancementLevel.BEGINNER, 3.8, false),
-                new Exercise("Uginanie ramion", "Uginanie ramion z hantlami stojąc", ExerciseCategory.STRENGTH, MuscleGroup.ARMS, AdvancementLevel.BEGINNER, 3.0, true),
-                new Exercise("Bieg na bieżni", "Umiarkowany bieg w tempie 10 km/h", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 9.8, true),
-                new Exercise("Pajacyki", "Skoki rozkroczne z wymachem ramion", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 8.0, false),
-                new Exercise("Wyciskanie żołnierskie", "Wyciskanie hantli nad głowę siedząc", ExerciseCategory.STRENGTH, MuscleGroup.SHOULDERS, AdvancementLevel.INTERMEDIATE, 5.0, true)
+                new Exercise("Pompki", "Klasyczne pompki w podporze przodem", ExerciseCategory.STRENGTH, MuscleGroup.CHEST, AdvancementLevel.BEGINNER, 3.8, Equipment.NONE),
+                new Exercise("Wyciskanie sztangi", "Wyciskanie sztangi leżąc na ławce płaskiej", ExerciseCategory.STRENGTH, MuscleGroup.CHEST, AdvancementLevel.INTERMEDIATE, 6.0, Equipment.GYM),
+                new Exercise("Przysiady z masą ciała", "Klasyczne przysiady bez obciążenia", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 5.0, Equipment.NONE),
+                new Exercise("Martwy ciąg", "Podnoszenie sztangi z ziemi", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.ADVANCED, 6.0, Equipment.GYM),
+                new Exercise("Podciąganie na drążku", "Podciąganie nachwytem", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.INTERMEDIATE, 8.0, Equipment.BASIC),
+                new Exercise("Deska (Plank)", "Utrzymanie pozycji podporu na przedramionach", ExerciseCategory.STRENGTH, MuscleGroup.CORE, AdvancementLevel.BEGINNER, 3.8, Equipment.NONE),
+                new Exercise("Uginanie ramion", "Uginanie ramion z hantlami stojąc", ExerciseCategory.STRENGTH, MuscleGroup.ARMS, AdvancementLevel.BEGINNER, 3.0, Equipment.BASIC),
+                new Exercise("Bieg na bieżni", "Umiarkowany bieg w tempie 10 km/h", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 9.8, Equipment.GYM),
+                new Exercise("Pajacyki", "Skoki rozkroczne z wymachem ramion", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 8.0, Equipment.NONE),
+                new Exercise("Wyciskanie żołnierskie", "Wyciskanie hantli nad głowę siedząc", ExerciseCategory.STRENGTH, MuscleGroup.SHOULDERS, AdvancementLevel.INTERMEDIATE, 5.0, Equipment.BASIC)
         );
         return exerciseRepository.saveAll(exercises);
     }

@@ -41,7 +41,7 @@ public class ExerciseService {
         exercise.setMuscleGroup(request.muscleGroup());
         exercise.setAdvancementLevel(request.advancementLevel());
         exercise.setMet(request.met());
-        exercise.setEquipmentNeeded(request.equipmentNeeded());
+        exercise.setEquipment(request.equipment());
         return ExerciseResponse.fromEntity(repository.save(exercise));
     }
 
@@ -56,7 +56,7 @@ public class ExerciseService {
         exercise.setMuscleGroup(request.muscleGroup());
         exercise.setAdvancementLevel(request.advancementLevel());
         exercise.setMet(request.met());
-        exercise.setEquipmentNeeded(request.equipmentNeeded());
+        exercise.setEquipment(request.equipment());
         return ExerciseResponse.fromEntity(repository.save(exercise));
     }
 
