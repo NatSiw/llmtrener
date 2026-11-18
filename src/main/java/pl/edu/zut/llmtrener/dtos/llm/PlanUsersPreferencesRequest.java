@@ -26,5 +26,8 @@ public record PlanUsersPreferencesRequest(
         Equipment equipment,
 
         @Size(max = 500, message = "Comment cannot be longer than 500 characters")
-        String comment
+        String comment,
+
+        boolean replaceCurrentPlan
+
 ) {}

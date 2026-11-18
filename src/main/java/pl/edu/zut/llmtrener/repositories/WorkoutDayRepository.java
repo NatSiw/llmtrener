@@ -12,4 +12,6 @@ public interface WorkoutDayRepository extends JpaRepository<WorkoutDay, Long> {
     List<WorkoutDay> findByUserId(Long userId);
     List<WorkoutDay> findByUserIdAndDateAfter(Long userId, LocalDate date);
     boolean existsByIdAndUserId(Long id, Long userId);
-    Optional<WorkoutDay> findFirstByUserIdAndStatusOrderByDateDesc(Long userId, WorkoutStatus status);}
+    Optional<WorkoutDay> findFirstByUserIdAndStatusOrderByDateDesc(Long userId, WorkoutStatus status);
+    void deleteByUserIdAndStatusAndDateAfter(Long userId, WorkoutStatus status, LocalDate date);
+}

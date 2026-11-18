@@ -5,6 +5,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pl.edu.zut.llmtrener.dtos.llm.PlanUsersPreferencesRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayUpdateRequest;
@@ -110,9 +111,12 @@ public class WorkoutDayService {
     }
 
     @Transactional
-    public List<WorkoutDayResponse> acceptAiPlan(List<MyWorkoutDayCreateRequest> requests) {
+    public List<WorkoutDayResponse> acceptAiPlan(List<MyWorkoutDayCreateRequest> requests, boolean replaceCurrentPlan) {
         checkIfAiPlanMatchesUserLevel(requests);
-        checkIfAiPlanStartsOnTime(requests);
+        checkIfAiPlanStartsOnTime(requests, replaceCurrentPlan);
+        if (replaceCurrentPlan) {
+            repository.deleteByUserIdAndStatusAndDateAfter(getLoggedInUserId(), WorkoutStatus.PLANNED, LocalDate.now());
+        }
         return requests.stream()
                 .map(this::createMyWorkoutDay)
                 .toList();
@@ -223,8 +227,8 @@ public class WorkoutDayService {
         }
     }
 
-    private void checkIfAiPlanStartsOnTime(List<MyWorkoutDayCreateRequest> requests) {
-        LocalDate planStartDate = getPlanStartDate();
+    private void checkIfAiPlanStartsOnTime(List<MyWorkoutDayCreateRequest> requests, boolean replaceCurrentPlan) {
+        LocalDate planStartDate = getPlanStartDate(replaceCurrentPlan);
         for (MyWorkoutDayCreateRequest workout : requests) {
             if (workout.date().isBefore(planStartDate)) {
                 throw new PlanDateConflictException(workout.date(), planStartDate);
@@ -232,9 +236,12 @@ public class WorkoutDayService {
         }
     }
 
-    public LocalDate getPlanStartDate() {
+    public LocalDate getPlanStartDate(boolean replaceCurrentPlan) {
         Long userId = getLoggedInUserId();
         LocalDate tomorrow = LocalDate.now().plusDays(1);
+        if (replaceCurrentPlan) {
+            return tomorrow;
+        }
         Optional<WorkoutDay> lastPlanned = repository.findFirstByUserIdAndStatusOrderByDateDesc(userId, WorkoutStatus.PLANNED);
         if (lastPlanned.isPresent() && !lastPlanned.get().getDate().isBefore(tomorrow)) {
             return lastPlanned.get().getDate().plusDays(1);

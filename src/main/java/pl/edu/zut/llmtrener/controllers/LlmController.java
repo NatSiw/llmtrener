@@ -27,11 +27,11 @@ public class LlmController {
 
     @PostMapping("/plan")
     public ResponseEntity<PlanLlmProposition> generatePlan(@Valid @RequestBody PlanUsersPreferencesRequest request) {
-        return ResponseEntity.ok(service.generatePlan(request, workoutDayService.getPlanStartDate()));
+        return ResponseEntity.ok(service.generatePlan(request, workoutDayService.getPlanStartDate(request.replaceCurrentPlan())));
     }
 
     @PostMapping("/plan/accept")
-    public ResponseEntity<List<WorkoutDayResponse>> acceptPlan(@RequestBody List<@Valid MyWorkoutDayCreateRequest> requests) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(workoutDayService.acceptAiPlan(requests));
+    public ResponseEntity<List<WorkoutDayResponse>> acceptPlan(@RequestBody List<@Valid MyWorkoutDayCreateRequest> requests, @RequestParam(defaultValue = "false") boolean replaceCurrentPlan) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(workoutDayService.acceptAiPlan(requests, replaceCurrentPlan));
     }
 }
