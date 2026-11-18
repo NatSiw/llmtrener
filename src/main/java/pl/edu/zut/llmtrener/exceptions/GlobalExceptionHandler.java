@@ -1,5 +1,6 @@
 package pl.edu.zut.llmtrener.exceptions;
 
+import com.google.genai.errors.ClientException;
 import com.google.genai.errors.ServerException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -86,5 +87,16 @@ public class GlobalExceptionHandler {
         Map<String, String> error = new HashMap<>();
         error.put("error", "AI model is temporarily unavailable. Please try again later.");
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
+    }
+
+    @ExceptionHandler(ClientException.class)
+    public ResponseEntity<Map<String, String>> handleAiClientError(ClientException ex) {
+        Map<String, String> error = new HashMap<>();
+        if (ex.code() == 429) {
+            error.put("error", "AI request limit reached. Please try again later.");
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(error);
+        }
+        error.put("error", "AI service error. Please try again later.");
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(error);
     }
 }
