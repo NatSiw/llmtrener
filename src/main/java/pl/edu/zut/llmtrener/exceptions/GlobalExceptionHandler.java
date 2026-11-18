@@ -1,5 +1,6 @@
 package pl.edu.zut.llmtrener.exceptions;
 
+import com.google.genai.errors.ServerException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -78,5 +79,12 @@ public class GlobalExceptionHandler {
         Map<String, String> error = new HashMap<>();
         error.put("error", String.join(", ", messages));
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(ServerException.class)
+    public ResponseEntity<Map<String, String>> handleAiUnavailable(ServerException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("error", "AI model is temporarily unavailable. Please try again later.");
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
     }
 }
