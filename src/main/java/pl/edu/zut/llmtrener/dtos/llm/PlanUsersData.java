@@ -18,6 +18,7 @@ public record PlanUsersData(
         AdvancementLevel advancementLevel,
         List<WorkoutDayResponse> recentWorkouts,
         List<HealthStatusResponse> recentHealthStatuses,
-        List<ExerciseResponse> availableExercises
+        List<ExerciseResponse> availableExercises,
+        PlanStatistics statistics
 ) {
 }

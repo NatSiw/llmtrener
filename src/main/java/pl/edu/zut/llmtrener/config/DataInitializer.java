@@ -20,6 +20,7 @@ import pl.edu.zut.llmtrener.repositories.HealthStatusRepository;
 import pl.edu.zut.llmtrener.repositories.UserRepository;
 import pl.edu.zut.llmtrener.repositories.WorkoutDayRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Random;
@@ -32,6 +33,7 @@ public class DataInitializer implements CommandLineRunner {
     private final HealthStatusRepository healthStatusRepository;
     private final WorkoutDayRepository workoutDayRepository;
     private final Random random = new Random();
+    private static final List<String> RICH_DATA_USERS = List.of("senna@ex.com", "silny@ex.com", "zwykla@ex.com", "pon@ex.com", "wypalony@ex.com");
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
 
     public DataInitializer(ExerciseRepository exerciseRepository, UserRepository userRepository, HealthStatusRepository healthStatusRepository, WorkoutDayRepository workoutDayRepository, BCryptPasswordEncoder bCryptPasswordEncoder) {
@@ -60,24 +62,39 @@ public class DataInitializer implements CommandLineRunner {
         String[] normalFeedback = {"spoko", "ok bylo", "średnio, ale dałem radę", "mam dosc"};
 
         for (User user : users) {
-            for (int i = 0; i < 5; i++) {
+            String email = user.getEmail();
+            int completedCount = RICH_DATA_USERS.contains(email) ? 8 : 3;
+
+            for (int i = 0; i < completedCount + 2; i++) {
                 WorkoutDay day;
-                if (i < 3) {
+                if (i < completedCount) {
+                    LocalDate date = LocalDate.now().minusDays(1 + (completedCount - 1 - i) * 3);
                     int rpe;
-                    String feedback;
-                    if (user.getEmail().equals("admin@example.com")) {
+                    if (email.equals("admin@example.com") || email.equals("silny@ex.com")) {
                         rpe = random.nextInt(3) + 2;
-                        feedback = goodFeedback[random.nextInt(goodFeedback.length)];
-                    } else if (user.getEmail().equals("adas@example.com")) {
+                    } else if (email.equals("adas@example.com")) {
                         rpe = random.nextInt(2) + 9;
-                        feedback = badFeedback[random.nextInt(badFeedback.length)];
+                    } else if (email.equals("senna@ex.com")) {
+                        rpe = 12 - sennaSleep(date);
+                    } else if (email.equals("pon@ex.com")) {
+                        rpe = date.getDayOfWeek() == DayOfWeek.MONDAY ? 9 : 4;
+                    } else if (email.equals("wypalony@ex.com")) {
+                        rpe = date.isAfter(LocalDate.now().minusDays(7)) ? 9 : 4;
                     } else {
                         rpe = random.nextInt(4) + 5;
+                    }
+
+                    String feedback;
+                    if (rpe >= 8) {
+                        feedback = badFeedback[random.nextInt(badFeedback.length)];
+                    } else if (rpe <= 4) {
+                        feedback = goodFeedback[random.nextInt(goodFeedback.length)];
+                    } else {
                         feedback = normalFeedback[random.nextInt(normalFeedback.length)];
                     }
-                    day = new WorkoutDay(user, LocalDate.now().minusDays(7 - i * 3), "Trening " + (i + 1), WorkoutStatus.COMPLETED, rpe, feedback);
+                    day = new WorkoutDay(user, date, "Trening " + (i + 1), WorkoutStatus.COMPLETED, rpe, feedback);
                 } else {
-                    day = new WorkoutDay(user, LocalDate.now().plusDays((i - 2) * 2), "Trening " + (i + 1), WorkoutStatus.PLANNED, null, null);
+                    day = new WorkoutDay(user, LocalDate.now().plusDays((i - completedCount + 1) * 2), "Trening " + (i + 1), WorkoutStatus.PLANNED, null, null);
                 }
 
                 int exerciseCount = random.nextInt(3) + 3;
@@ -97,27 +114,53 @@ public class DataInitializer implements CommandLineRunner {
 
     private void createHealthStatuses(List<User> users) {
         for (User user : users) {
-            for (int i = 0; i < 10; i++) {
+            String email = user.getEmail();
+            int healthDays = 10;
+            if (RICH_DATA_USERS.contains(email)) {
+                healthDays = 28;
+            } else if (email.equals("nowa@ex.com")) {
+                healthDays = 3;
+            }
+
+            for (int i = 0; i < healthDays; i++) {
                 LocalDate date = LocalDate.now().minusDays(i);
                 int wellbeing;
                 int sleepQuality;
                 int physicalExhaustion;
-                if (user.getEmail().equals("admin@example.com")) {
+                if (email.equals("admin@example.com") || email.equals("silny@ex.com")) {
                     wellbeing = random.nextInt(2) + 9;
                     sleepQuality = random.nextInt(2) + 9;
                     physicalExhaustion = random.nextInt(2) + 1;
-                } else if (user.getEmail().equals("adas@example.com")) {
+                } else if (email.equals("adas@example.com")) {
                     wellbeing = random.nextInt(2) + 2;
                     sleepQuality = random.nextInt(2) + 2;
                     physicalExhaustion = random.nextInt(2) + 9;
+                } else if (email.equals("senna@ex.com")) {
+                    wellbeing = random.nextInt(2) + 5;
+                    sleepQuality = sennaSleep(date);
+                    physicalExhaustion = random.nextInt(2) + 5;
+                } else if (email.equals("pon@ex.com")) {
+                    boolean monday = date.getDayOfWeek() == DayOfWeek.MONDAY;
+                    wellbeing = monday ? 4 : 7;
+                    sleepQuality = monday ? 2 : 8;
+                    physicalExhaustion = monday ? 7 : 3;
+                } else if (email.equals("wypalony@ex.com")) {
+                    boolean lastWeek = date.isAfter(LocalDate.now().minusDays(7));
+                    wellbeing = lastWeek ? 3 : 8;
+                    sleepQuality = lastWeek ? 3 : 8;
+                    physicalExhaustion = lastWeek ? 9 : 3;
                 } else {
-                    wellbeing = random.nextInt(6) + 4;
-                    sleepQuality = random.nextInt(6) + 4;
-                    physicalExhaustion = random.nextInt(6) + 4;
+                    wellbeing = random.nextInt(5) + 4;
+                    sleepQuality = random.nextInt(5) + 4;
+                    physicalExhaustion = random.nextInt(5) + 3;
                 }
                 healthStatusRepository.save(new HealthStatus(user, date, wellbeing, sleepQuality, physicalExhaustion));
             }
         }
+    }
+
+    private int sennaSleep(LocalDate date) {
+        return 2 + date.getDayOfMonth() % 5;
     }
 
     private List<User> createUsers() {
@@ -127,7 +170,13 @@ public class DataInitializer implements CommandLineRunner {
                 new User(null, "Tomasz Wiśniewski", "tomasz@example.com", bCryptPasswordEncoder.encode("tomaszpass"), Gender.MALE, LocalDate.of(1990, 2, 15), 185, 95.0, FitnessGoal.FAT_LOSS, AdvancementLevel.BEGINNER, Role.USER),
                 new User(null, "Katarzyna Wójcik", "kasia@example.com", bCryptPasswordEncoder.encode("katarzynapass"), Gender.FEMALE, LocalDate.of(2001, 7, 8), 170, 65.0, FitnessGoal.GENERAL_FITNESS, AdvancementLevel.INTERMEDIATE, Role.USER),
                 new User(null, "Michał Kamiński", "michal@example.com", bCryptPasswordEncoder.encode("michalpass"), Gender.MALE, LocalDate.of(1992, 12, 1), 178, 85.0, FitnessGoal.MUSCLE_GAIN, AdvancementLevel.ADVANCED, Role.USER),
-                new User(null, "admin", "admin@example.com", bCryptPasswordEncoder.encode("admin1"), Gender.FEMALE, LocalDate.of(2002, 12, 7), 165, 75.0, FitnessGoal.GENERAL_FITNESS, AdvancementLevel.BEGINNER, Role.ADMIN)
+                new User(null, "admin", "admin@example.com", bCryptPasswordEncoder.encode("admin1"), Gender.FEMALE, LocalDate.of(2002, 12, 7), 165, 75.0, FitnessGoal.GENERAL_FITNESS, AdvancementLevel.BEGINNER, Role.ADMIN),
+                new User(null, "Sara Senna", "senna@ex.com", bCryptPasswordEncoder.encode("sennapass"), Gender.FEMALE, LocalDate.of(1999, 3, 14), 168, 62.0, FitnessGoal.FAT_LOSS, AdvancementLevel.BEGINNER, Role.USER),
+                new User(null, "Szymon Silny", "silny@ex.com", bCryptPasswordEncoder.encode("silnypass"), Gender.MALE, LocalDate.of(1996, 8, 2), 183, 88.0, FitnessGoal.MUSCLE_GAIN, AdvancementLevel.ADVANCED, Role.USER),
+                new User(null, "Zuza Zwykła", "zwykla@ex.com", bCryptPasswordEncoder.encode("zwyklapass"), Gender.FEMALE, LocalDate.of(2000, 1, 25), 166, 60.0, FitnessGoal.GENERAL_FITNESS, AdvancementLevel.INTERMEDIATE, Role.USER),
+                new User(null, "Paweł Poniedziałek", "pon@ex.com", bCryptPasswordEncoder.encode("ponpass"), Gender.MALE, LocalDate.of(1994, 6, 30), 179, 77.0, FitnessGoal.ENDURANCE, AdvancementLevel.INTERMEDIATE, Role.USER),
+                new User(null, "Wiktor Wypalony", "wypalony@ex.com", bCryptPasswordEncoder.encode("wypalonypass"), Gender.MALE, LocalDate.of(1991, 10, 11), 181, 84.0, FitnessGoal.STRENGTH, AdvancementLevel.INTERMEDIATE, Role.USER),
+                new User(null, "Nina Nowa", "nowa@ex.com", bCryptPasswordEncoder.encode("nowapass"), Gender.FEMALE, LocalDate.of(2003, 4, 5), 162, 55.0, FitnessGoal.GENERAL_FITNESS, AdvancementLevel.BEGINNER, Role.USER)
         );
         return userRepository.saveAll(users);
     }
