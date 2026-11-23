@@ -1,6 +1,7 @@
 package pl.edu.zut.llmtrener.controllers;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,7 +32,7 @@ public class LlmController {
     }
 
     @PostMapping("/plan/accept")
-    public ResponseEntity<List<WorkoutDayResponse>> acceptPlan(@RequestBody List<@Valid MyWorkoutDayCreateRequest> requests, @RequestParam(defaultValue = "false") boolean replaceCurrentPlan) {
+    public ResponseEntity<List<WorkoutDayResponse>> acceptPlan(@RequestBody @NotEmpty(message = "Plan cannot be empty") List<@Valid MyWorkoutDayCreateRequest> requests, @RequestParam(defaultValue = "false") boolean replaceCurrentPlan) {
         return ResponseEntity.status(HttpStatus.CREATED).body(workoutDayService.acceptAiPlan(requests, replaceCurrentPlan));
     }
 }

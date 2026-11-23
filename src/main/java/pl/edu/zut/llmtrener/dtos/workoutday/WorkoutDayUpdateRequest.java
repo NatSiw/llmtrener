@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import pl.edu.zut.llmtrener.dtos.workoutexercise.WorkoutExerciseCreateRequest;
 import pl.edu.zut.llmtrener.entities.enums.WorkoutStatus;
 
@@ -25,6 +26,7 @@ public record WorkoutDayUpdateRequest(
         @Max(value = 10, message = "RPE must be between 1 and 10")
         Integer rpe,
 
+        @Size(max = 255, message = "Feedback cannot be longer than 255 characters")
         String userFeedback,
 
         @NotNull(message = "Exercises cannot be null")
