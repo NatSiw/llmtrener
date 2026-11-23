@@ -81,11 +81,11 @@ public class StatisticsCalculator {
         int healthEntries = statuses.size();
 
         return new Averages(
-            healthEntries > 0 ? wellbeingSum / healthEntries : null,
-            healthEntries > 0 ? sleepSum / healthEntries : null,
-            healthEntries > 0 ? exhaustionSum / healthEntries : null,
+            healthEntries > 0 ? round(wellbeingSum / healthEntries) : null,
+            healthEntries > 0 ? round(sleepSum / healthEntries) : null,
+            healthEntries > 0 ? round(exhaustionSum / healthEntries) : null,
             healthEntries,
-            rpeEntries > 0 ? rpeSum / rpeEntries : null,
+            rpeEntries > 0 ? round(rpeSum / rpeEntries) : null,
             rpeEntries,
             completedWorkouts,
             skippedWorkouts
@@ -163,6 +163,10 @@ public class StatisticsCalculator {
         if (xVariance == 0 || yVariance == 0) {
             return null;
         }
-        return covariance / Math.sqrt(xVariance * yVariance);
+        return round(covariance / Math.sqrt(xVariance * yVariance));
+    }
+
+    public static double round(double value) {
+        return Math.round(value * 100) / 100.0;
     }
 }

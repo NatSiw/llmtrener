@@ -5,6 +5,8 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusResponse;
+import pl.edu.zut.llmtrener.dtos.llm.PlanStatistics;
 import pl.edu.zut.llmtrener.dtos.llm.PlanUsersPreferencesRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
@@ -20,8 +22,10 @@ import pl.edu.zut.llmtrener.entities.enums.AdvancementLevel;
 import pl.edu.zut.llmtrener.entities.enums.WorkoutStatus;
 import pl.edu.zut.llmtrener.exceptions.*;
 import pl.edu.zut.llmtrener.repositories.ExerciseRepository;
+import pl.edu.zut.llmtrener.repositories.HealthStatusRepository;
 import pl.edu.zut.llmtrener.repositories.UserRepository;
 import pl.edu.zut.llmtrener.repositories.WorkoutDayRepository;
+import pl.edu.zut.llmtrener.statistics.StatisticsCalculator;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -36,13 +40,16 @@ public class WorkoutDayService {
     private final WorkoutDayRepository repository;
     private final UserRepository userRepository;
     private final ExerciseRepository exerciseRepository;
+    private final HealthStatusRepository healthStatusRepository;
 
     public WorkoutDayService(WorkoutDayRepository repository,
                              UserRepository userRepository,
-                             ExerciseRepository exerciseRepository) {
+                             ExerciseRepository exerciseRepository,
+                             HealthStatusRepository healthStatusRepository) {
         this.repository = repository;
         this.userRepository = userRepository;
         this.exerciseRepository = exerciseRepository;
+        this.healthStatusRepository = healthStatusRepository;
     }
 
     public List<WorkoutDayResponse> getAllWorkoutDays() {
@@ -92,8 +99,20 @@ public class WorkoutDayService {
             }
         }
 
-        Double averageRpe = rpeCount > 0 ? (double) rpeSum / rpeCount : null;
+        Double averageRpe = rpeCount > 0 ? StatisticsCalculator.round((double) rpeSum / rpeCount) : null;
         return new WorkoutSummaryResponse(completedWorkouts, skippedWorkouts, burnedKcal, averageRpe);
+    }
+
+    public PlanStatistics getMyStatistics() {
+        Long userId = getLoggedInUserId();
+        LocalDate since = LocalDate.now().minusDays(SUMMARY_DAYS);
+
+        List<HealthStatusResponse> statuses = healthStatusRepository.findByUserIdAndDateAfter(userId, since)
+                .stream().map(HealthStatusResponse::fromEntity).toList();
+        List<WorkoutDayResponse> workouts = repository.findByUserIdAndDateAfter(userId, since)
+                .stream().map(WorkoutDayResponse::fromEntity).toList();
+
+        return StatisticsCalculator.calculate(statuses, workouts);
     }
 
     @Transactional

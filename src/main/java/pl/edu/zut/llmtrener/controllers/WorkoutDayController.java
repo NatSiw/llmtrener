@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import pl.edu.zut.llmtrener.dtos.llm.PlanStatistics;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayUpdateRequest;
@@ -44,6 +45,11 @@ public class WorkoutDayController {
     @GetMapping("/me/summary")
     public ResponseEntity<WorkoutSummaryResponse> getMySummary() {
         return ResponseEntity.ok(service.getMySummary());
+    }
+
+    @GetMapping("/me/statistics")
+    public ResponseEntity<PlanStatistics> getMyStatistics() {
+        return ResponseEntity.ok(service.getMyStatistics());
     }
 
     @PostMapping("/me")
