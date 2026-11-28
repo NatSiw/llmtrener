@@ -21,3 +21,9 @@ async function showError(errorBoxId, response) {
     errorBox.textContent = message;
     errorBox.classList.remove("d-none");
 }
+
+async function loadUsername() {
+    const response = await sendRequest("GET", "/users/me");
+    const user = await response.json();
+    document.getElementById("username").textContent = user.name;
+}

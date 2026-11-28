@@ -20,18 +20,18 @@
 </nav>
 
 <main class="container text-center py-3">
-    <h1 class="mb-3">Cześć, <span id="username">username</span>!</h1>
+    <h1 class="mb-3">Cześć, <span id="username"></span>!</h1>
 
     <div class="card-main mx-auto p-3 rounded-4 shadow">
         <h2 class="h4 mb-2">Ostatnie 30 dni</h2>
 
         <div class="row mb-3">
             <div class="col-md-6">
-                <p class="mb-1">Treningi wykonane: <b id="completed">8</b></p>
-                <p class="mb-1">Treningi pominięte: <b id="skipped">0</b></p>
-                <p class="mb-1">Spalone kcal: <b id="kcal">2400</b></p>
-                <p class="mb-1">Średnie kcal dziennie: <b id="avg-kcal">80</b></p>
-                <p class="mb-1">Średnie RPE: <b id="avg-rpe">8.5</b></p>
+                <p class="mb-1">Treningi wykonane: <b id="completed"></b></p>
+                <p class="mb-1">Treningi pominięte: <b id="skipped"></b></p>
+                <p class="mb-1">Spalone kcal: <b id="kcal"></b></p>
+                <p class="mb-1">Średnie kcal dziennie: <b id="avg-kcal"></b></p>
+                <p class="mb-1">Średnie RPE: <b id="avg-rpe"></b></p>
             </div>
 
             <div class="col-md-6">
@@ -40,10 +40,10 @@
                         <tr><th></th><th>Ostatnie 7 dni</th><th>Wcześniej</th></tr>
                     </thead>
                     <tbody id="trend-body">
-                        <tr><td>Sen</td><td>4.0</td><td>3.83</td></tr>
-                        <tr><td>Samopoczucie</td><td>5.2</td><td>5.57</td></tr>
-                        <tr><td>Zmęczenie</td><td>5.2</td><td>5.61</td></tr>
-                        <tr><td>RPE</td><td>9.0</td><td>8.33</td></tr>
+                        <tr><td>Sen</td><td id="sleep-last7"></td><td id="sleep-earlier"></td></tr>
+                        <tr><td>Samopoczucie</td><td id="wellbeing-last7"></td><td id="wellbeing-earlier"></td></tr>
+                        <tr><td>Zmęczenie</td><td id="exhaustion-last7"></td><td id="exhaustion-earlier"></td></tr>
+                        <tr><td>RPE</td><td id="rpe-last7"></td><td id="rpe-earlier"></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -61,16 +61,12 @@
                 <tr><th>Dzień</th><th>Sen</th><th>Samopoczucie</th><th>Zmęczenie</th><th>RPE</th><th>Wpisów</th></tr>
             </thead>
             <tbody id="week-body">
-                <tr><td>Pon</td><td>4.0</td><td>5.5</td><td>5.5</td><td>8.0</td><td>4</td></tr>
-                <tr><td>Wt</td><td>3.75</td><td>5.25</td><td>5.75</td><td>8.0</td><td>4</td></tr>
-                <tr><td>Śr</td><td>4.75</td><td>5.75</td><td>5.75</td><td>9.0</td><td>4</td></tr>
-                <tr><td>Czw</td><td>4.5</td><td>6.0</td><td>5.25</td><td>10.0</td><td>4</td></tr>
-                <tr><td>Pt</td><td>3.0</td><td>5.0</td><td>5.25</td><td>10.0</td><td>4</td></tr>
-                <tr><td>Sob</td><td>4.0</td><td>5.75</td><td>5.75</td><td>6.0</td><td>4</td></tr>
-                <tr><td>Nd</td><td>3.0</td><td>5.25</td><td>5.5</td><td>7.0</td><td>4</td></tr>
+
             </tbody>
         </table>
     </div>
 </main>
+<script src="js/api.js"></script>
+<script src="js/statistics.js"></script>
 </body>
 </html>

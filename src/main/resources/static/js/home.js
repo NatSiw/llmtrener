@@ -13,7 +13,6 @@ function formatDate(year, month, day) {
 function createDayCell(day) {
     const link = document.createElement("a");
     const date = formatDate(currentYear, currentMonth, day);
-    //? ?
     link.href = "day.html?date=" + date;
     link.className = "day";
 
@@ -70,19 +69,12 @@ document.getElementById("next-month").addEventListener("click", function () {
     createMonth();
 });
 
-async function loadUser() {
-    const response = await sendRequest("GET", "/users/me");
-    const user = await response.json();
-    document.getElementById("username").textContent = user.name;
-}
-
 async function loadWorkouts() {
     const response = await sendRequest("GET", "/workout-days/me");
     workouts = await response.json();
-    //del dla testu
     createMonth();
 }
 
-loadUser();
+loadUsername();
 loadWorkouts();
 createMonth();
