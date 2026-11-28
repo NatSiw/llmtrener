@@ -49,6 +49,10 @@ body {
     text-decoration: none;
 }
 
+.day-workout {
+    background-color: #FEA64E;
+}
+
 .scroll-box {
     max-height: 21rem;
     overflow-y: auto;
