@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LLM Trener - dzień</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+
+<body class="min-vh-100">
+<nav class="navbar px-4">
+    <span class="fs-3 fw-semibold">LLM TRENER</span>
+    <div>
+        <a href="home.html" class="nav-active fw-bold text-decoration-none me-4">Kalendarz</a>
+        <a href="plan-new.html" class="text-reset fw-bold text-decoration-none me-4">Nowy plan</a>
+        <a href="statistics.html" class="text-reset fw-bold text-decoration-none me-4">Statystyki</a>
+        <a href="profile.html" class="btn btn-main rounded-pill">Profil</a>
+    </div>
+</nav>
+
+<main class="container text-center py-3">
+    <h1 class="mb-3" id="day-date">01.12.2026</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card-main p-4 rounded-4 shadow mb-3">
+                <h2 class="h4 mb-3" id="workout-name">Trening nazwa</h2>
+
+                <div class="row" id="workout-details">
+                    <div class="col-md-6 scroll-box" id="exercises">
+                        <p><b>Ćwiczenie nazwa</b><br>Serie: 5<br>Powtórzenia: 10<br>Obciążenie (kg): 20</p>
+                        <p><b>Ćwiczenie nazwa</b><br>Czas (min): 10</p>
+                        <p><b>Ćwiczenie nazwa</b><br>Serie: 5<br>Powtórzenia: 10</p>
+                        <p><b>Ćwiczenie nazwa</b><br>Serie: 4<br>Powtórzenia: 12<br>Obciążenie (kg): 10</p>
+                        <p><b>Ćwiczenie nazwa</b><br>Czas (min): 20</p>
+                        <p><b>Ćwiczenie nazwa</b><br>Serie: 3<br>Powtórzenia: 15</p>
+                        <p><b>Ćwiczenie nazwa</b><br>Serie: 3<br>Powtórzenia: 15</p>
+                        <p><b>Ćwiczenie nazwa</b><br>Serie: 3<br>Powtórzenia: 15</p>
+
+                    </div>
+
+                    <div class="col-md-6">
+                        <select id="status" class="form-select rounded-pill text-center mb-3">
+                            <option value="PLANNED">Zaplanowany</option>
+                            <option value="COMPLETED">Wykonany</option>
+                            <option value="SKIPPED">Pominięty</option>
+                        </select>
+                        <input id="rpe" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-3" placeholder="RPE (1-10)">
+                        <textarea id="feedback" maxlength="255" rows="3" class="form-control rounded-4 mb-3" placeholder="Komentarz"></textarea>
+                        <button id="save-button" class="btn btn-main rounded-pill w-100 mb-2">Zapisz</button>
+                        <a href="workout-new.html" class="btn btn-main rounded-pill w-100 mb-2">Dodaj trening</a>
+                        <button id="delete-button" class="btn btn-main rounded-pill w-100">Usuń trening</button>
+                    </div>
+                </div>
+
+                <div id="no-workout" class="d-none">
+                    <p>Na ten dzień nie ma treningu.</p>
+                    <a href="workout-new.html" class="btn btn-main rounded-pill px-4">Dodaj trening</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card-main p-4 rounded-4 shadow mb-3">
+                <h2 class="h4 mb-3">Zdrowie</h2>
+
+                <form id="health-form">
+                    <label for="wellbeing" class="form-label mb-1">Samopoczucie</label>
+                    <input id="wellbeing" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-2" placeholder="1-10" value="7" required>
+                    <label for="sleepQuality" class="form-label mb-1">Sen</label>
+                    <input id="sleepQuality" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-2" placeholder="1-10" value="7" required>
+                    <label for="physicalExhaustion" class="form-label mb-1">Zmęczenie fizyczne</label>
+                    <input id="physicalExhaustion" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-3" placeholder="1-10" value="5" required>
+                    <div id="health-error" class="alert alert-danger d-none"></div>
+                    <button type="submit" class="btn btn-main rounded-pill w-100 mb-2">Zapisz zdrowie</button>
+                    <button id="delete-health-button" type="button" class="btn btn-main rounded-pill w-100">Usuń wpis</button>
+                </form>
+            </div>
+
+            <a href="home.html" class="btn btn-main rounded-pill w-100">Wróć</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

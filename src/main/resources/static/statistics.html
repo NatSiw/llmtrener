@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LLM Trener - statystyki</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+
+<body class="min-vh-100">
+<nav class="navbar px-4">
+    <span class="fs-3 fw-semibold">LLM TRENER</span>
+    <div>
+        <a href="home.html" class="text-reset fw-bold text-decoration-none me-4">Kalendarz</a>
+        <a href="plan-new.html" class="text-reset fw-bold text-decoration-none me-4">Nowy plan</a>
+        <a href="statistics.html" class="nav-active fw-bold text-decoration-none me-4">Statystyki</a>
+        <a href="profile.html" class="btn btn-main rounded-pill">Profil</a>
+    </div>
+</nav>
+
+<main class="container text-center py-3">
+    <h1 class="mb-3">Cześć, <span id="username">username</span>!</h1>
+
+    <div class="card-main mx-auto p-3 rounded-4 shadow">
+        <h2 class="h4 mb-2">Ostatnie 30 dni</h2>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <p class="mb-1">Treningi wykonane: <b id="completed">8</b></p>
+                <p class="mb-1">Treningi pominięte: <b id="skipped">0</b></p>
+                <p class="mb-1">Spalone kcal: <b id="kcal">2400</b></p>
+                <p class="mb-1">Średnie kcal dziennie: <b id="avg-kcal">80</b></p>
+                <p class="mb-1">Średnie RPE: <b id="avg-rpe">8.5</b></p>
+            </div>
+
+            <div class="col-md-6">
+                <table class="w-100">
+                    <thead>
+                        <tr><th></th><th>Ostatnie 7 dni</th><th>Wcześniej</th></tr>
+                    </thead>
+                    <tbody id="trend-body">
+                        <tr><td>Sen</td><td>4.0</td><td>3.83</td></tr>
+                        <tr><td>Samopoczucie</td><td>5.2</td><td>5.57</td></tr>
+                        <tr><td>Zmęczenie</td><td>5.2</td><td>5.61</td></tr>
+                        <tr><td>RPE</td><td>9.0</td><td>8.33</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 class="h4 mb-2">Co wpływa na Twoje treningi</h2>
+        <div id="correlations" class="mb-3">
+            <p class="mb-1" id="sleep-correlation">Gdy śpisz gorzej, treningi wydają Ci się cięższe.</p>
+            <p class="mb-1" id="wellbeing-correlation">Samopoczucie nie ma wyraźnego związku z treningami.</p>
+            <p class="mb-1" id="exhaustion-correlation">Zmęczenie: za mało danych, żeby coś stwierdzić.</p>
+        </div>
+
+        <table class="w-100">
+            <thead>
+                <tr><th>Dzień</th><th>Sen</th><th>Samopoczucie</th><th>Zmęczenie</th><th>RPE</th><th>Wpisów</th></tr>
+            </thead>
+            <tbody id="week-body">
+                <tr><td>Pon</td><td>4.0</td><td>5.5</td><td>5.5</td><td>8.0</td><td>4</td></tr>
+                <tr><td>Wt</td><td>3.75</td><td>5.25</td><td>5.75</td><td>8.0</td><td>4</td></tr>
+                <tr><td>Śr</td><td>4.75</td><td>5.75</td><td>5.75</td><td>9.0</td><td>4</td></tr>
+                <tr><td>Czw</td><td>4.5</td><td>6.0</td><td>5.25</td><td>10.0</td><td>4</td></tr>
+                <tr><td>Pt</td><td>3.0</td><td>5.0</td><td>5.25</td><td>10.0</td><td>4</td></tr>
+                <tr><td>Sob</td><td>4.0</td><td>5.75</td><td>5.75</td><td>6.0</td><td>4</td></tr>
+                <tr><td>Nd</td><td>3.0</td><td>5.25</td><td>5.5</td><td>7.0</td><td>4</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
