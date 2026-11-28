@@ -29,13 +29,14 @@
                     <div class="row">
                         <div class="col-md-6">
                             <label for="name" class="form-label mb-1">Nazwa użytkownika</label>
-                            <input id="name" type="text" class="form-control rounded-pill text-center mb-2" value="username" required>
+                            <input id="name" type="text" class="form-control rounded-pill text-center mb-2" required>
                             <label for="email" class="form-label mb-1">E-mail</label>
-                            <input id="email" type="email" class="form-control rounded-pill text-center mb-2" value="email@address.com" required>
+                            <input id="email" type="email" class="form-control rounded-pill text-center mb-2" required>
                             <label for="birthDate" class="form-label mb-1">Data urodzenia</label>
-                            <input id="birthDate" type="date" class="form-control rounded-pill text-center mb-2" value="2000-01-01" required>
+                            <input id="birthDate" type="date" class="form-control rounded-pill text-center mb-2" required>
                             <label for="gender" class="form-label mb-1">Płeć</label>
                             <select id="gender" class="form-select rounded-pill text-center mb-3" required>
+                                <option value="" selected disabled hidden></option>
                                 <option value="FEMALE">kobieta</option>
                                 <option value="MALE">mężczyzna</option>
                             </select>
@@ -43,11 +44,12 @@
 
                         <div class="col-md-6">
                             <label for="height" class="form-label mb-1">Wzrost (cm)</label>
-                            <input id="height" type="number" min="1" class="form-control rounded-pill text-center mb-2" value="170" required>
+                            <input id="height" type="number" min="1" class="form-control rounded-pill text-center mb-2" required>
                             <label for="weight" class="form-label mb-1">Waga (kg)</label>
-                            <input id="weight" type="number" min="1" step="0.1" class="form-control rounded-pill text-center mb-2" value="65" required>
+                            <input id="weight" type="number" min="1" step="0.1" class="form-control rounded-pill text-center mb-2" required>
                             <label for="goal" class="form-label mb-1">Cel</label>
                             <select id="goal" class="form-select rounded-pill text-center mb-2" required>
+                                <option value="" selected disabled hidden></option>
                                 <option value="FAT_LOSS">redukcja</option>
                                 <option value="MUSCLE_GAIN">budowa mięśni</option>
                                 <option value="STRENGTH">siła</option>
@@ -56,6 +58,7 @@
                             </select>
                             <label for="advancementLevel" class="form-label mb-1">Poziom zaawansowania</label>
                             <select id="advancementLevel" class="form-select rounded-pill text-center mb-3" required>
+                                <option value="" selected disabled hidden></option>
                                 <option value="BEGINNER">początkujący</option>
                                 <option value="INTERMEDIATE">średniozaawansowany</option>
                                 <option value="ADVANCED">zaawansowany</option>
@@ -64,6 +67,7 @@
                     </div>
 
                     <div id="profile-error" class="alert alert-danger d-none"></div>
+                    <div id="profile-success" class="alert alert-success d-none">Zapisano zmiany</div>
                     <button type="submit" class="btn btn-main rounded-pill w-100">Zapisz zmiany</button>
                 </form>
             </div>
@@ -76,7 +80,8 @@
                 <form id="password-form">
                     <input id="currentPassword" type="password" class="form-control rounded-pill text-center mb-3" placeholder="obecne hasło" required>
                     <input id="newPassword" type="password" minlength="6" class="form-control rounded-pill text-center mb-3" placeholder="nowe hasło" required>
-                    <div id="password-error" class="alert alert-danger d-none"></div>
+                    <div id="password-error" class="alert alert-danger d-none">Niepoprawne hasło</div>
+                    <div id="password-success" class="alert alert-success d-none">Zapisano zmiany</div>
                     <button type="submit" class="btn btn-main rounded-pill w-100">Zmień hasło</button>
                 </form>
             </div>
