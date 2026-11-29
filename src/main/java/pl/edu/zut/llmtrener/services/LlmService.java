@@ -1,7 +1,6 @@
 package pl.edu.zut.llmtrener.services;
 
 
-import io.micrometer.core.instrument.Statistic;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
