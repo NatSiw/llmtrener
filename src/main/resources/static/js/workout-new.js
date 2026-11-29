@@ -2,6 +2,9 @@ const workoutDate = new URLSearchParams(window.location.search).get("date");
 let availableExercises = [];
 let workoutEntries = [];
 
+if (workoutDate === null) {
+    window.location.href = "home.html";
+}
 
 async function loadExercises() {
     const response = await sendRequest("GET", "/exercises");
@@ -45,6 +48,12 @@ document.getElementById("add-exercise-button").addEventListener("click", functio
         return;
     }
 
+    if (workoutEntry.sets < 0 || workoutEntry.reps < 0 || workoutEntry.weightKg < 0 || workoutEntry.durationMinutes < 0) {
+        workoutError.textContent = "Wartości nie mogą być ujemne";
+        workoutError.classList.remove("d-none");
+        return;
+    }
+
     workoutEntries.push(workoutEntry);
 
     const entryParagraph = document.createElement("p");
@@ -76,6 +85,13 @@ document.getElementById("add-exercise-button").addEventListener("click", functio
 
 document.getElementById("workout-form").addEventListener("submit", async function (event) {
     event.preventDefault();
+
+    if (workoutEntries.length === 0) {
+        const workoutError = document.getElementById("workout-error");
+        workoutError.textContent = "Dodaj co najmniej jedno ćwiczenie";
+        workoutError.classList.remove("d-none");
+        return;
+    }
 
     const workout = {
         date: workoutDate,
