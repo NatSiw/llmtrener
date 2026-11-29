@@ -158,6 +158,10 @@ public class WorkoutDayService {
         User user = userRepository.findById(request.userId())
                 .orElseThrow(() -> new UserNotFoundException(request.userId()));
 
+        if (repository.existsByUserIdAndDate(request.userId(), request.date())) {
+            throw new WorkoutDayAlreadyExistsException(request.date());
+        }
+
         WorkoutDay workoutDay = new WorkoutDay();
         workoutDay.setUser(user);
         workoutDay.setDate(request.date());
@@ -177,6 +181,12 @@ public class WorkoutDayService {
     public WorkoutDayResponse updateWorkoutDay(Long id, WorkoutDayUpdateRequest request) {
         WorkoutDay workoutDay = repository.findById(id)
                 .orElseThrow(() -> new WorkoutDayNotFoundException(id));
+
+        Long userId = workoutDay.getUser().getId();
+        if (!workoutDay.getDate().equals(request.date())
+                && repository.existsByUserIdAndDate(userId, request.date())) {
+            throw new WorkoutDayAlreadyExistsException(request.date());
+        }
 
         workoutDay.setDate(request.date());
         workoutDay.setName(request.name());
@@ -203,6 +213,12 @@ public class WorkoutDayService {
         for (var exerciseReq : requests) {
             Exercise exercise = exerciseRepository.findById(exerciseReq.exerciseId())
                     .orElseThrow(() -> new ExerciseNotFoundException(exerciseReq.exerciseId()));
+
+            boolean bothEmpty = exerciseReq.reps() == null && exerciseReq.durationMinutes() == null;
+            boolean bothFilled = exerciseReq.reps() != null && exerciseReq.durationMinutes() != null;
+            if (bothEmpty || bothFilled) {
+                throw new InvalidWorkoutExerciseException(exercise.getName());
+            }
 
             WorkoutExercise we = new WorkoutExercise();
             we.setWorkoutDay(workoutDay);

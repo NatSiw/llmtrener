@@ -51,6 +51,7 @@ public class LlmService {
         - If the comment contradicts the form (number of days, workouts per week or workout duration), follow the comment, as long as it does not break the rules above, and say in the message which values you used and why.
         - Some things are set by the application and cannot be changed by the comment: the plan start date, whether the new plan replaces the current one, the equipment and the available exercises. If the comment asks to change any of them, do not follow it, and explain in the message what the user should change in the form instead.
         - Always state in the message whether the new plan replaces the current plan or is added after it.
+            - Plan at most one workout per day: every date in workoutDays must be different, even if the comment asks for more.
             - Include only workout days in workoutDays, do not add rest days.
             - If you cannot follow a preference (for example, more workouts per week than the user can recover from), explain it in the message.
             
@@ -67,6 +68,7 @@ public class LlmService {
             - Each workout must take the given number of minutes, within 10%. Estimate the time: about 3 seconds per rep, plus 1-2 minutes of rest between sets. Add exercises or sets until the workout fills the given time.
             - If you make a workout shorter on purpose (for example because of fatigue or the user's level), say so in the message.
             - If the requested duration is too much for the user, shorten it reasonably, not drastically. As a rough guide, not a strict limit: beginners about 60 minutes, intermediate about 90, advanced about 120. Duration may vary between days, and longer sessions are fine if they are low intensity (for example cardio).
+            - Always set sets to at least 1 (use 1 for continuous cardio, e.g. running).
             - For exercises done for time, set durationMinutes and leave reps null, e.g. plank: sets 3, durationMinutes 1. For other exercises, set reps and leave durationMinutes null.
             - Set weightKg to 0 for bodyweight and cardio exercises. For exercises with weights, suggest a safe, conservative weight for the user's level, gender and body weight.
             - Vary the workouts within the plan (exercises, sets or reps), unless the user asks otherwise.

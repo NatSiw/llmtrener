@@ -42,6 +42,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             EmailAlreadyExistsException.class,
             HealthStatusAlreadyExistsException.class,
+            WorkoutDayAlreadyExistsException.class,
             PlanDateConflictException.class
     })
     public ResponseEntity<Map<String, String>> handleConflict(RuntimeException ex) {
@@ -64,8 +65,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
     }
 
-    @ExceptionHandler(ExerciseTooAdvancedException.class)
-    public ResponseEntity<Map<String, String>> handleTooAdvanced(ExerciseTooAdvancedException ex) {
+    @ExceptionHandler({
+            ExerciseTooAdvancedException.class,
+            InvalidWorkoutExerciseException.class
+    })
+    public ResponseEntity<Map<String, String>> handleBadRequest(RuntimeException ex) {
         Map<String, String> error = new HashMap<>();
         error.put("error", ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
