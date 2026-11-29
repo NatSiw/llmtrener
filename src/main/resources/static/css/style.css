@@ -7,10 +7,6 @@ body {
     color: #343434;
 }
 
-.narrow {
-    max-width: 360px;
-}
-
 .input-main, .input-main:focus {
     background-color: #FFF7EF;
 }
