@@ -49,14 +49,13 @@
                         <input id="rpe" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-3" placeholder="RPE (1-10)">
                         <textarea id="feedback" maxlength="255" rows="3" class="form-control rounded-4 mb-3" placeholder="Komentarz"></textarea>
                         <button id="save-button" class="btn btn-main rounded-pill w-100 mb-2">Zapisz</button>
-                        <a href="workout-new.html" class="btn btn-main rounded-pill w-100 mb-2">Dodaj trening</a>
                         <button id="delete-button" class="btn btn-main rounded-pill w-100">Usuń trening</button>
                     </div>
                 </div>
 
                 <div id="no-workout" class="d-none">
                     <p>Na ten dzień nie ma treningu.</p>
-                    <a href="workout-new.html" class="btn btn-main rounded-pill px-4">Dodaj trening</a>
+                    <a id="add-first-workout-link" href="workout-new.html" class="btn btn-main rounded-pill px-4">Dodaj trening</a>
                 </div>
             </div>
         </div>
@@ -82,5 +81,6 @@
         </div>
     </div>
 </main>
+<script src="js/day.js"></script>
 </body>
 </html>
