@@ -6,6 +6,7 @@ import pl.edu.zut.llmtrener.dtos.exercise.ExerciseCreateRequest;
 import pl.edu.zut.llmtrener.dtos.exercise.ExerciseResponse;
 import pl.edu.zut.llmtrener.dtos.exercise.ExerciseUpdateRequest;
 import pl.edu.zut.llmtrener.entities.Exercise;
+import pl.edu.zut.llmtrener.exceptions.ExerciseAlreadyExistsException;
 import pl.edu.zut.llmtrener.exceptions.ExerciseNotFoundException;
 import pl.edu.zut.llmtrener.repositories.ExerciseRepository;
 
@@ -34,6 +35,10 @@ public class ExerciseService {
 
     @Transactional
     public ExerciseResponse createExercise(ExerciseCreateRequest request) {
+        if (repository.existsByName(request.name())) {
+            throw new ExerciseAlreadyExistsException(request.name());
+        }
+
         Exercise exercise = new Exercise();
         exercise.setName(request.name());
         exercise.setDescription(request.description());
@@ -49,6 +54,10 @@ public class ExerciseService {
     public ExerciseResponse updateExercise(Long id, ExerciseUpdateRequest request) {
         Exercise exercise = repository.findById(id)
                 .orElseThrow(() -> new ExerciseNotFoundException(id));
+
+        if (!exercise.getName().equals(request.name()) && repository.existsByName(request.name())) {
+            throw new ExerciseAlreadyExistsException(request.name());
+        }
 
         exercise.setName(request.name());
         exercise.setDescription(request.description());

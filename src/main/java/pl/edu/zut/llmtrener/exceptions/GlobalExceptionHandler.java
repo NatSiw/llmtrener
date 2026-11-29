@@ -41,6 +41,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             EmailAlreadyExistsException.class,
+            ExerciseAlreadyExistsException.class,
             HealthStatusAlreadyExistsException.class,
             WorkoutDayAlreadyExistsException.class,
             PlanDateConflictException.class
