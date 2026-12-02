@@ -42,6 +42,16 @@ function showEntry(workoutEntry){
 
     entryParagraph.textContent = entryText;
 
+    const deleteEntryButton = document.createElement("button");
+    deleteEntryButton.type = "button";
+    deleteEntryButton.className = "btn btn-main btn-sm rounded-pill ms-2";
+    deleteEntryButton.textContent = "Usuń";
+    deleteEntryButton.addEventListener("click", function () {
+        workoutEntries.splice(workoutEntries.indexOf(workoutEntry), 1);
+        entryParagraph.remove();
+    });
+    entryParagraph.appendChild(deleteEntryButton);
+
     const entriesContainer = document.getElementById("added-exercises");
     entriesContainer.appendChild(entryParagraph);
 }
