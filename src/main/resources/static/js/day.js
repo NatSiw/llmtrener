@@ -5,11 +5,12 @@ if (dayDate === null) {
 }
 
 document.getElementById("add-first-workout-link").href = "workout-new.html?date=" + dayDate;
+document.getElementById("edit-workout-link").href = "workout-new.html?date=" + dayDate;
 const dateParts = dayDate.split("-").reverse();
 document.getElementById("day-date").textContent = dateParts.join(".");
 
-
 let dayWorkout;
+let dayHealth;
 
 async function loadDayWorkout() {
     const response = await sendRequest("GET", "/workout-days/me");
@@ -27,24 +28,24 @@ async function loadDayWorkout() {
     document.getElementById("rpe").value = dayWorkout.rpe;
     document.getElementById("feedback").value = dayWorkout.userFeedback;
 
-    const exercisesContainer = document.getElementById("exercises");
+    const entriesContainer = document.getElementById("exercises");
     for (let i = 0; i < dayWorkout.exercises.length; i++) {
-        const dayExercise = dayWorkout.exercises[i];
-        let exerciseText = dayExercise.exerciseName + ", serie: " + dayExercise.sets;
+        const workoutEntry = dayWorkout.exercises[i];
+        let entryText = workoutEntry.exerciseName + ", serie: " + workoutEntry.sets;
 
-        if (dayExercise.reps !== null) {
-            exerciseText += ", powtórzenia: " + dayExercise.reps;
+        if (workoutEntry.reps !== null) {
+            entryText += ", powtórzenia: " + workoutEntry.reps;
         }
-        if (dayExercise.durationMinutes !== null) {
-            exerciseText += ", minuty: " + dayExercise.durationMinutes;
+        if (workoutEntry.durationMinutes !== null) {
+            entryText += ", minuty: " + workoutEntry.durationMinutes;
         }
-        if (dayExercise.weightKg > 0) {
-            exerciseText += ", kg: " + dayExercise.weightKg;
+        if (workoutEntry.weightKg > 0) {
+            entryText += ", kg: " + workoutEntry.weightKg;
         }
 
-        const exerciseParagraph = document.createElement("p");
-        exerciseParagraph.textContent = exerciseText;
-        exercisesContainer.appendChild(exerciseParagraph);
+        const entryParagraph = document.createElement("p");
+        entryParagraph.textContent = entryText;
+        entriesContainer.appendChild(entryParagraph);
     }
 
 }
@@ -80,4 +81,60 @@ document.getElementById("delete-button").addEventListener("click", async functio
     }
 });
 
+async function loadDayHealth() {
+    const response = await sendRequest("GET", "/health-statuses/me");
+    const allHealth = await response.json();
+    dayHealth = allHealth.find(health => health.date === dayDate);
+
+    if (dayHealth === undefined) {
+        return;
+    }
+
+    document.getElementById("wellbeing").value = dayHealth.wellbeing;
+    document.getElementById("sleepQuality").value = dayHealth.sleepQuality;
+    document.getElementById("physicalExhaustion").value = dayHealth.physicalExhaustion;
+    document.getElementById("delete-health-button").classList.remove("d-none");
+}
+
+document.getElementById("health-form").addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const healthToSave = {
+        date: dayDate,
+        wellbeing: Number(document.getElementById("wellbeing").value),
+        sleepQuality: Number(document.getElementById("sleepQuality").value),
+        physicalExhaustion: Number(document.getElementById("physicalExhaustion").value)
+    };
+
+    let response;
+    if (dayHealth === undefined){
+        response = await sendRequest("POST", "/health-statuses/me", healthToSave);
+    } else {
+        response = await sendRequest("PUT", "/health-statuses/me/" + dayHealth.id, healthToSave);
+    }
+    if (response.ok) {
+        document.getElementById("health-success").classList.remove("d-none");
+        document.getElementById("health-error").classList.add("d-none");
+        loadDayHealth();
+    } else {
+        document.getElementById("health-success").classList.add("d-none");
+        await showError("health-error", response);
+    }
+
+
+});
+
+document.getElementById("delete-health-button").addEventListener("click", async function () {
+    if (!confirm("Czy na pewno chcesz usunąć wpis?")) {
+        return;
+    }
+    const response = await sendRequest("DELETE", "/health-statuses/me/" + dayHealth.id);
+    if (response.ok) {
+        window.location.reload();
+    } else {
+        await showError("health-error", response);
+    }
+});
+
 loadDayWorkout();
+loadDayHealth();

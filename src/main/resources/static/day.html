@@ -45,6 +45,7 @@
                         <div id="workout-success" class="alert alert-success d-none">Zapisano zmiany</div>
 
                         <button id="save-button" class="btn btn-main rounded-pill w-100 mb-2">Zapisz</button>
+                        <a id="edit-workout-link" href="workout-new.html" class="btn btn-main rounded-pill w-100 mb-2">Edytuj trening</a>
                         <button id="delete-button" class="btn btn-main rounded-pill w-100">Usuń trening</button>
                     </div>
                 </div>
@@ -62,14 +63,15 @@
 
                 <form id="health-form">
                     <label for="wellbeing" class="form-label mb-1">Samopoczucie</label>
-                    <input id="wellbeing" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-2" placeholder="1-10" value="7" required>
+                    <input id="wellbeing" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-2" placeholder="1-10" required>
                     <label for="sleepQuality" class="form-label mb-1">Sen</label>
-                    <input id="sleepQuality" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-2" placeholder="1-10" value="7" required>
+                    <input id="sleepQuality" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-2" placeholder="1-10" required>
                     <label for="physicalExhaustion" class="form-label mb-1">Zmęczenie fizyczne</label>
-                    <input id="physicalExhaustion" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-3" placeholder="1-10" value="5" required>
+                    <input id="physicalExhaustion" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-3" placeholder="1-10" required>
                     <div id="health-error" class="alert alert-danger d-none"></div>
+                    <div id="health-success" class="alert alert-success d-none">Zapisano zmiany</div>
                     <button type="submit" class="btn btn-main rounded-pill w-100 mb-2">Zapisz zdrowie</button>
-                    <button id="delete-health-button" type="button" class="btn btn-main rounded-pill w-100">Usuń wpis</button>
+                    <button id="delete-health-button" type="button" class="btn btn-main rounded-pill w-100 d-none">Usuń wpis</button>
                 </form>
             </div>
 

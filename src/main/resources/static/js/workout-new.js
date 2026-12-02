@@ -1,8 +1,9 @@
-const workoutDate = new URLSearchParams(window.location.search).get("date");
+const dayDate = new URLSearchParams(window.location.search).get("date");
 let availableExercises = [];
 let workoutEntries = [];
+let dayWorkout;
 
-if (workoutDate === null) {
+if (dayDate === null) {
     window.location.href = "home.html";
 }
 
@@ -10,6 +11,7 @@ async function loadExercises() {
     const response = await sendRequest("GET", "/exercises");
     availableExercises = await response.json();
     fillExerciseSelect();
+    loadDayWorkout();
 }
 
 function fillExerciseSelect() {
@@ -20,6 +22,28 @@ function fillExerciseSelect() {
         option.textContent = availableExercises[i].name;
         exerciseSelect.appendChild(option);
     }
+}
+
+function showEntry(workoutEntry){
+
+    const entryParagraph = document.createElement("p");
+    const selectedExercise = availableExercises.find(exercise => exercise.id === workoutEntry.exerciseId);
+    let entryText = selectedExercise.name + ", serie: " + workoutEntry.sets;
+
+    if (workoutEntry.reps !== null) {
+        entryText += ", powtórzenia: " + workoutEntry.reps;
+    }
+    if (workoutEntry.durationMinutes !== null) {
+        entryText += ", minuty: " + workoutEntry.durationMinutes;
+    }
+    if (workoutEntry.weightKg > 0) {
+        entryText += ", kg: " + workoutEntry.weightKg;
+    }
+
+    entryParagraph.textContent = entryText;
+
+    const entriesContainer = document.getElementById("added-exercises");
+    entriesContainer.appendChild(entryParagraph);
 }
 
 document.getElementById("add-exercise-button").addEventListener("click", function () {
@@ -56,25 +80,7 @@ document.getElementById("add-exercise-button").addEventListener("click", functio
 
     workoutEntries.push(workoutEntry);
 
-    const entryParagraph = document.createElement("p");
-    const selectedExercise = availableExercises.find(exercise => exercise.id === workoutEntry.exerciseId);
-
-    let entryText = selectedExercise.name + ", serie: " + workoutEntry.sets;
-
-    if (workoutEntry.reps !== null) {
-        entryText += ", powtórzenia: " + workoutEntry.reps;
-    }
-    if (workoutEntry.durationMinutes !== null) {
-        entryText += ", minuty: " + workoutEntry.durationMinutes;
-    }
-    if (workoutEntry.weightKg !== null) {
-        entryText += ", kg: " + workoutEntry.weightKg;
-    }
-
-    entryParagraph.textContent = entryText;
-
-    const entriesContainer = document.getElementById("added-exercises");
-    entriesContainer.appendChild(entryParagraph);
+    showEntry(workoutEntry);
 
     document.getElementById("exercises").value = "";
     document.getElementById("sets").value = "";
@@ -93,12 +99,22 @@ document.getElementById("workout-form").addEventListener("submit", async functio
         return;
     }
 
-    const workout = {
-        date: workoutDate,
+    const workoutToSave = {
+        date: dayDate,
         name: document.getElementById("name").value,
         exercises: workoutEntries
     };
-    const response = await sendRequest("POST", "/workout-days/me", workout);
+
+    let response;
+    if (dayWorkout === undefined){
+        response = await sendRequest("POST", "/workout-days/me", workoutToSave);
+    } else {
+        workoutToSave.status = dayWorkout.status;
+        workoutToSave.rpe = dayWorkout.rpe;
+        workoutToSave.userFeedback = dayWorkout.userFeedback;
+        response = await sendRequest("PUT", "/workout-days/me/" +dayWorkout.id , workoutToSave);
+    }
+
     if (response.ok) {
         window.location.href = "home.html";
     } else {
@@ -106,4 +122,24 @@ document.getElementById("workout-form").addEventListener("submit", async functio
     }
 });
 
+async function loadDayWorkout() {
+    const response = await sendRequest("GET", "/workout-days/me");
+    const allWorkouts = await response.json();
+    dayWorkout = allWorkouts.find(workout => workout.date === dayDate);
+
+    if (dayWorkout === undefined) {
+        document.getElementById("form-title").textContent = "Nowy trening";
+        return;
+    }
+
+    document.getElementById("form-title").textContent = "Edytuj trening";
+    document.getElementById("name").value = dayWorkout.name;
+
+    for (const savedEntry of dayWorkout.exercises){
+        workoutEntries.push(savedEntry);
+        showEntry(savedEntry);
+    }
+}
+
 loadExercises();
+
