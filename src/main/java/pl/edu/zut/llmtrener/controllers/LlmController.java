@@ -12,6 +12,7 @@ import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
 import pl.edu.zut.llmtrener.services.LlmService;
 import pl.edu.zut.llmtrener.services.WorkoutDayService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -34,5 +35,10 @@ public class LlmController {
     @PostMapping("/plan/accept")
     public ResponseEntity<List<WorkoutDayResponse>> acceptPlan(@RequestBody @NotEmpty(message = "Plan cannot be empty") List<@Valid MyWorkoutDayCreateRequest> requests, @RequestParam(defaultValue = "false") boolean replaceCurrentPlan) {
         return ResponseEntity.status(HttpStatus.CREATED).body(workoutDayService.acceptAiPlan(requests, replaceCurrentPlan));
+    }
+
+    @GetMapping("/plan/start-date")
+    public ResponseEntity<LocalDate> getPlanStartDate(@RequestParam(defaultValue = "false") boolean replaceCurrentPlan) {
+        return ResponseEntity.ok(workoutDayService.getPlanStartDate(replaceCurrentPlan));
     }
 }

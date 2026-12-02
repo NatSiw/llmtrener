@@ -48,13 +48,47 @@
                 <label for="replaceCurrentPlan" class="form-check-label">Zastąp obecny plan</label>
             </div>
 
-            <div id="plan-info" class="alert alert-warning">Masz plan do 15.12.2026. Nowy zacznie się od 16.12.2026.</div>
+            <div id="plan-info" class="alert alert-warning d-none"></div>
             <div id="plan-error" class="alert alert-danger d-none"></div>
             <p id="plan-loading" class="fw-bold d-none">Trener układa Twój plan...</p>
 
-            <button type="submit" class="btn btn-main rounded-pill w-100">Wygeneruj plan</button>
+            <div class="row">
+                <div class="col-md-6">
+                    <a href="home.html" class="btn btn-main rounded-pill w-100 mb-2">Wróć</a>
+                </div>
+                <div class="col-md-6">
+                    <button id="generate-button" type="submit" class="btn btn-main rounded-pill w-100 mb-2">Wygeneruj plan</button>
+                </div>
+            </div>
         </form>
     </div>
+
+    <div id="proposal" class="d-none mt-4">
+        <div class="row">
+            <div class="col-md-5">
+                <div class="card-main p-4 rounded-4 shadow mb-3">
+                    <h2 class="h4 mb-3">Analiza</h2>
+                    <div id="analysis" class="mb-3"></div>
+
+                    <h2 class="h4 mb-3">Wiadomość od trenera</h2>
+                    <p id="message" class="mb-0"></p>
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div class="card-main p-4 rounded-4 shadow mb-3">
+                    <h2 class="h4 mb-3">Treningi</h2>
+                    <div id="proposal-workouts" class="scroll-box"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="proposal-error" class="alert alert-danger d-none"></div>
+
+        <button id="accept-button" class="btn btn-main rounded-pill px-5">Zaakceptuj</button>
+    </div>
 </main>
+<script src="js/api.js"></script>
+<script src="js/plan-new.js"></script>
 </body>
 </html>
