@@ -56,14 +56,19 @@ function showEntry(workoutEntry){
     entriesContainer.appendChild(entryParagraph);
 }
 
-document.getElementById("add-exercise-button").addEventListener("click", function () {
+function showWorkoutError(message) {
     const workoutError = document.getElementById("workout-error");
+    workoutError.textContent = message;
+    workoutError.classList.remove("d-none");
+}
+
+document.getElementById("add-exercise-button").addEventListener("click", function () {
+    document.getElementById("workout-error").classList.add("d-none");
+
     if (document.getElementById("exercises").value === "") {
-        workoutError.textContent = "Wybierz ćwiczenie";
-        workoutError.classList.remove("d-none");
+        showWorkoutError("Wybierz ćwiczenie");
         return;
     }
-    workoutError.classList.add("d-none");
 
     const workoutEntry = {
         exerciseId: Number(document.getElementById("exercises").value),
@@ -77,14 +82,19 @@ document.getElementById("add-exercise-button").addEventListener("click", functio
     const bothFilled = workoutEntry.reps !== null && workoutEntry.durationMinutes !== null;
 
     if (workoutEntry.sets === null || bothEmpty || bothFilled) {
-        workoutError.textContent = "Wpisz serie oraz albo powtórzenia, albo minuty";
-        workoutError.classList.remove("d-none");
+        showWorkoutError("Wpisz serie oraz albo powtórzenia, albo minuty");
         return;
     }
 
     if (workoutEntry.sets < 0 || workoutEntry.reps < 0 || workoutEntry.weightKg < 0 || workoutEntry.durationMinutes < 0) {
-        workoutError.textContent = "Wartości nie mogą być ujemne";
-        workoutError.classList.remove("d-none");
+        showWorkoutError("Wartości nie mogą być ujemne");
+        return;
+    }
+
+    if (!Number.isInteger(workoutEntry.sets)
+        || (workoutEntry.reps !== null && !Number.isInteger(workoutEntry.reps))
+        || (workoutEntry.durationMinutes !== null && !Number.isInteger(workoutEntry.durationMinutes))) {
+        showWorkoutError("Serie, powtórzenia i minuty muszą być liczbami całkowitymi");
         return;
     }
 
@@ -103,9 +113,7 @@ document.getElementById("workout-form").addEventListener("submit", async functio
     event.preventDefault();
 
     if (workoutEntries.length === 0) {
-        const workoutError = document.getElementById("workout-error");
-        workoutError.textContent = "Dodaj co najmniej jedno ćwiczenie";
-        workoutError.classList.remove("d-none");
+        showWorkoutError("Dodaj co najmniej jedno ćwiczenie");
         return;
     }
 
