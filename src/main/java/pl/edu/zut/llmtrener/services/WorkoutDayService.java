@@ -136,9 +136,20 @@ public class WorkoutDayService {
         if (replaceCurrentPlan) {
             repository.deleteByUserIdAndStatusAndDateAfter(getLoggedInUserId(), WorkoutStatus.PLANNED, LocalDate.now());
         }
-        return requests.stream()
-                .map(this::createMyWorkoutDay)
-                .toList();
+
+        List<WorkoutDayResponse> savedWorkouts = new ArrayList<>();
+        for (MyWorkoutDayCreateRequest workout : requests) {
+            MyWorkoutDayCreateRequest workoutAfterFix = new MyWorkoutDayCreateRequest(
+                    workout.date(),
+                    workout.name(),
+                    WorkoutStatus.PLANNED,
+                    null,
+                    null,
+                    workout.exercises()
+            );
+            savedWorkouts.add(createMyWorkoutDay(workoutAfterFix));
+        }
+        return savedWorkouts;
     }
 
     @Transactional
