@@ -1,5 +1,6 @@
 package pl.edu.zut.llmtrener.controllers;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +22,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UserResponse> login(@Valid @RequestBody LoginRequest request, HttpSession session) {
-        return ResponseEntity.ok(service.login(request, session));
+    public ResponseEntity<UserResponse> login(@Valid @RequestBody LoginRequest request, HttpSession session, HttpServletRequest httpRequest) {
+        UserResponse loggedUser = service.login(request, session);
+        httpRequest.changeSessionId();
+        return ResponseEntity.ok(loggedUser);
     }
 }
