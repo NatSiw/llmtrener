@@ -3,6 +3,7 @@ package pl.edu.zut.llmtrener.dtos.healthstatus;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
 
 import java.time.LocalDate;
 
@@ -11,6 +12,7 @@ public record HealthStatusCreateRequest(
         Long userId,
 
         @NotNull(message = "Date cannot be null")
+        @PastOrPresent(message = "Health status date cannot be in the future")
         LocalDate date,
 
         @NotNull(message = "Wellbeing cannot be null")

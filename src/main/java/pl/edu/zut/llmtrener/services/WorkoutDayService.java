@@ -178,7 +178,7 @@ public class WorkoutDayService {
         workoutDay.setDate(request.date());
         workoutDay.setName(request.name());
         WorkoutStatus status = request.status() != null ? request.status() : WorkoutStatus.PLANNED;
-        checkIfFutureWorkoutIsPlanned(request.date(), status);
+        checkIfFutureWorkoutIsPlanned(request.date(), status, request.rpe(), request.userFeedback());
         workoutDay.setStatus(status);
         workoutDay.setRpe(request.rpe());
         workoutDay.setUserFeedback(request.userFeedback());
@@ -201,7 +201,7 @@ public class WorkoutDayService {
             throw new WorkoutDayAlreadyExistsException(request.date());
         }
 
-        checkIfFutureWorkoutIsPlanned(request.date(), request.status());
+        checkIfFutureWorkoutIsPlanned(request.date(), request.status(), request.rpe(), request.userFeedback());
         workoutDay.setDate(request.date());
         workoutDay.setName(request.name());
         workoutDay.setStatus(request.status());
@@ -298,8 +298,9 @@ public class WorkoutDayService {
         return tomorrow;
     }
 
-    private void checkIfFutureWorkoutIsPlanned(LocalDate date, WorkoutStatus status) {
-        if (date.isAfter(LocalDate.now()) && status != WorkoutStatus.PLANNED) {
+    private void checkIfFutureWorkoutIsPlanned(LocalDate date, WorkoutStatus status, Integer rpe, String userFeedback) {
+        boolean hasFeedback = userFeedback != null && !userFeedback.isBlank();
+        if (date.isAfter(LocalDate.now()) && (status != WorkoutStatus.PLANNED || rpe != null || hasFeedback)) {
             throw new FutureWorkoutStatusException(date);
         }
     }
