@@ -8,8 +8,8 @@ import pl.edu.zut.llmtrener.entities.enums.Equipment;
 
 public record PlanUsersPreferencesRequest(
         @NotNull(message = "Days cannot be null")
-        @Min(value = 1, message = "Days must be between 1 and 28")
-        @Max(value = 28, message = "Days must be between 1 and 28")
+        @Min(value = 1, message = "Days must be between 1 and 84")
+        @Max(value = 84, message = "Days must be between 1 and 84")
         Integer days,
 
         @NotNull(message = "Workouts per week cannot be null")

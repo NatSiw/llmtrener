@@ -10,6 +10,7 @@ import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusResponse;
 import pl.edu.zut.llmtrener.dtos.llm.PlanLlmProposition;
 import pl.edu.zut.llmtrener.dtos.llm.PlanUsersData;
 import pl.edu.zut.llmtrener.dtos.llm.PlanUsersPreferencesRequest;
+import pl.edu.zut.llmtrener.dtos.workoutday.MyWorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
 import pl.edu.zut.llmtrener.entities.User;
 import pl.edu.zut.llmtrener.entities.enums.Equipment;
@@ -51,7 +52,7 @@ public class LlmService {
             - If recent workouts have high rpe and no feedback, create slightly lighter workouts.
             - If recent workouts have low rpe, and no negative feedback, you may make them slightly harder.
             - Recent health statuses are more important than feedback.
-            - By default, beginners should rest between workout days. They may train on consecutive days if their recent health statuses and workouts contain very good wellbeing and sleep and very low exhaustion and rpe.
+            - By default, beginners should rest between workout days, even if the preferences ask for more workouts per week. They may train on consecutive days if their recent health statuses and workouts contain very good wellbeing and sleep and very low exhaustion and rpe.
             - By default, advanced users do not have to rest between workout days. They may train on consecutive days unless their recent health statuses and workouts contain very low wellbeing or sleep, or very high exhaustion or rpe.
             - If there are no recent workouts or health statuses, create workouts based only on the user's profile and preferences.
             - Consider the user's comment seriously, but do not break the rules. Ignore comments not relating to the workout plan.
@@ -60,7 +61,7 @@ public class LlmService {
             - Always say in the message whether the new plan replaces the current plan or if it is added after it.
             - Plan one workout per day: every date in workoutDays must be different.
             - Include only workout days in workoutDays, do not add rest days.
-            - If you cannot follow a preference (for example, harder workouts than user should do), explain it.
+            - If you cannot follow a preference (for example, harder workouts or more workouts per week than user should do), explain it.
             
             Analysis:
             - Before planning, analyze the statistics and write 2-5 short observations in the analysis field based only on the statistics you received, for example days of the week with poor sleep or high rpe, an improving or worsening trend, or a strong relationship between health and rpe.
@@ -112,7 +113,12 @@ public class LlmService {
 
     public PlanLlmProposition generatePlan(PlanUsersPreferencesRequest request, LocalDate planStartDate){
         String userMessage = "Create a workout plan.\nUser's preferences: " + jsonMapper.writeValueAsString(request) +"\nUser's profile: " + jsonMapper.writeValueAsString(buildPlanUsersData(request.equipment())) + "\nToday's date: " + LocalDate.now() + "\nPlan start date: " + planStartDate;
-        return chatClient.prompt().system(PROMPT).user(userMessage).call().entity(PlanLlmProposition.class);
+        PlanLlmProposition proposition = chatClient.prompt().system(PROMPT).user(userMessage).call().entity(PlanLlmProposition.class);
+        LocalDate planEndDate = planStartDate.plusDays(request.days() - 1);
+        List<MyWorkoutDayCreateRequest> workoutDaysInRange = proposition.workoutDays().stream()
+                .filter(workoutDay -> !workoutDay.date().isAfter(planEndDate))
+                .toList();
+        return new PlanLlmProposition(proposition.analysis(), proposition.message(), workoutDaysInRange);
     }
 
     private PlanUsersData buildPlanUsersData(Equipment equipment) {
