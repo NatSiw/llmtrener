@@ -68,7 +68,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             ExerciseTooAdvancedException.class,
-            InvalidWorkoutExerciseException.class
+            InvalidWorkoutExerciseException.class,
+            FutureWorkoutStatusException.class
     })
     public ResponseEntity<Map<String, String>> handleBadRequest(RuntimeException ex) {
         Map<String, String> error = new HashMap<>();
