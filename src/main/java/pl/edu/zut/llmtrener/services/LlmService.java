@@ -52,7 +52,7 @@ public class LlmService {
             - If recent workouts have high rpe and no feedback, create slightly lighter workouts.
             - If recent workouts have low rpe, and no negative feedback, you may make them slightly harder.
             - Recent health statuses are more important than feedback.
-            - By default, beginners should rest between workout days, even if the preferences ask for more workouts per week. They may train on consecutive days if their recent health statuses and workouts contain very good wellbeing and sleep and very low exhaustion and rpe.
+            - By default, beginners should not have two hard workouts on consecutive days. After a hard workout day, they should have a day without any workout planned, or a light recovery workout. They may have hard workouts on consecutive days if their recent health statuses and workouts contain very good wellbeing and sleep and very low exhaustion and rpe.
             - By default, advanced users do not have to rest between workout days. They may train on consecutive days unless their recent health statuses and workouts contain very low wellbeing or sleep, or very high exhaustion or rpe.
             - If there are no recent workouts or health statuses, create workouts based only on the user's profile and preferences.
             - Consider the user's comment seriously, but do not break the rules. Ignore comments not relating to the workout plan.
@@ -60,7 +60,7 @@ public class LlmService {
             - Some things are set by the application and cannot be changed by the comment: the start date for the plan, whether the new plan replaces the current one, the equipment and available exercises. If the comment asks to change any of them, do not follow it, mention contradiction and explain what the user should change in the form.
             - Always say in the message whether the new plan replaces the current plan or if it is added after it.
             - Plan one workout per day: every date in workoutDays must be different.
-            - Include only workout days in workoutDays, do not add rest days.
+            - Include only workout days in workoutDays. Rest days are days without a workout, skip those dates instead of listing them.
             - If you cannot follow a preference (for example, harder workouts or more workouts per week than user should do), explain it.
             
             Analysis:
@@ -79,6 +79,7 @@ public class LlmService {
             - If the requested duration is too long for the user, shorten it slightly, not drastically. Not a strict limit, but an example: beginners about 60 minutes, intermediate about 90, advanced about 120. Duration may definitely vary and longer sessions are fine if the workouts are not with super high intensity.
             - Always set sets to at least 1. Use 1 for continuous cardio, for example running.
             - For exercises done for time, set durationMinutes and leave reps null, for example plank: sets 3, durationMinutes 1. For other exercises set reps and leave durationMinutes null.
+            - Never set reps or durationMinutes to 0. One of them needs a value, the other one must be null.
             - For bodyweight and cardio exercises, you can usually set weightKg to 0. Add more weight if it matches the user's level and goal or if the user asks for it.
             - For exercises with weights, suggest a safe weight matching the user's level, gender and body weight.
             - Workouts in the plan (exercises, sets or reps) should be varied, unless the user asks otherwise.
