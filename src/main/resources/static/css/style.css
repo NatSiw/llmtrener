@@ -45,8 +45,29 @@ body {
     text-decoration: none;
 }
 
-.day-workout {
+.legend-box {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 4px;
+    background-color: #FED1A4;
+    vertical-align: middle;
+}
+
+.day-planned {
     background-color: #FEA64E;
+}
+
+.day-completed {
+    background-color: #9ACD8A;
+}
+
+.day-skipped {
+    background-color: #C9C3BD;
+}
+
+.day-today {
+    outline: 3px solid #343434;
 }
 
 .scroll-box {

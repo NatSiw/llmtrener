@@ -6,6 +6,13 @@ let currentYear = today.getFullYear();
 let currentMonth = today.getMonth();
 let workouts = [];
 
+const monthParam = new URLSearchParams(window.location.search).get("month");
+if (monthParam !== null) {
+    const monthParts = monthParam.split("-");
+    currentYear = Number(monthParts[0]);
+    currentMonth = Number(monthParts[1]) - 1;
+}
+
 function formatDate(year, month, day) {
     return year + "-" + String(month + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
 }
@@ -16,8 +23,13 @@ function createDayCell(day) {
     link.href = "day.html?date=" + date;
     link.className = "day";
 
-    if (workouts.some(workout => workout.date === date)) {
-        link.classList.add("day-workout");
+    const workout = workouts.find(workout => workout.date === date);
+    if (workout) {
+        link.classList.add("day-" + workout.status.toLowerCase());
+    }
+
+    if (date === formatDate(today.getFullYear(), today.getMonth(), today.getDate())) {
+        link.classList.add("day-today");
     }
 
     link.textContent = day;

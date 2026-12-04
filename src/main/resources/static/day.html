@@ -21,7 +21,11 @@
 </nav>
 
 <main class="container text-center py-3">
-    <h1 class="mb-3" id="day-date"></h1>
+    <div class="mb-3">
+        <a id="prev-day" href="home.html" class="btn btn-main rounded-pill align-middle">&lt;</a>
+        <h1 class="d-inline mx-3 align-middle" id="day-date"></h1>
+        <a id="next-day" href="home.html" class="btn btn-main rounded-pill align-middle">&gt;</a>
+    </div>
 
     <div class="row">
         <div class="col-md-8">
@@ -70,12 +74,12 @@
                     <input id="physicalExhaustion" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-3" placeholder="1-10" required>
                     <div id="health-error" class="alert alert-danger d-none"></div>
                     <div id="health-success" class="alert alert-success d-none">Zapisano zmiany</div>
-                    <button type="submit" class="btn btn-main rounded-pill w-100 mb-2">Zapisz zdrowie</button>
+                    <button id="save-health-button" type="submit" class="btn btn-main rounded-pill w-100 mb-2">Zapisz zdrowie</button>
                     <button id="delete-health-button" type="button" class="btn btn-main rounded-pill w-100 d-none">Usuń wpis</button>
                 </form>
             </div>
 
-            <a href="home.html" class="btn btn-main rounded-pill w-100">Wróć</a>
+            <a id="back-link" href="home.html" class="btn btn-main rounded-pill w-100">Wróć</a>
         </div>
     </div>
 </main>

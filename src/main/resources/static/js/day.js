@@ -9,6 +9,19 @@ document.getElementById("edit-workout-link").href = "workout-new.html?date=" + d
 const dateParts = dayDate.split("-").reverse();
 document.getElementById("day-date").textContent = dateParts.join(".");
 
+function formatDate(date) {
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+}
+
+const todayDate = formatDate(new Date());
+
+const dateNumbers = dayDate.split("-").map(Number);
+const previousDay = new Date(dateNumbers[0], dateNumbers[1] - 1, dateNumbers[2] - 1);
+const nextDay = new Date(dateNumbers[0], dateNumbers[1] - 1, dateNumbers[2] + 1);
+document.getElementById("prev-day").href = "day.html?date=" + formatDate(previousDay);
+document.getElementById("next-day").href = "day.html?date=" + formatDate(nextDay);
+document.getElementById("back-link").href = "home.html?month=" + dayDate.slice(0, 7);
+
 let dayWorkout;
 let dayHealth;
 
@@ -27,6 +40,12 @@ async function loadDayWorkout() {
     document.getElementById("status").value = dayWorkout.status;
     document.getElementById("rpe").value = dayWorkout.rpe;
     document.getElementById("feedback").value = dayWorkout.userFeedback;
+
+    if (dayDate > todayDate) {
+        document.getElementById("status").disabled = true;
+        document.getElementById("rpe").disabled = true;
+        document.getElementById("feedback").disabled = true;
+    }
 
     const entriesContainer = document.getElementById("exercises");
     for (let i = 0; i < dayWorkout.exercises.length; i++) {
@@ -135,6 +154,13 @@ document.getElementById("delete-health-button").addEventListener("click", async 
         await showError("health-error", response);
     }
 });
+
+if (dayDate > todayDate) {
+    document.getElementById("wellbeing").disabled = true;
+    document.getElementById("sleepQuality").disabled = true;
+    document.getElementById("physicalExhaustion").disabled = true;
+    document.getElementById("save-health-button").disabled = true;
+}
 
 loadDayWorkout();
 loadDayHealth();
