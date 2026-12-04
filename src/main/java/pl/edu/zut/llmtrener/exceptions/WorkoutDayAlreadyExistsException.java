@@ -4,6 +4,6 @@ import java.time.LocalDate;
 
 public class WorkoutDayAlreadyExistsException extends RuntimeException {
     public WorkoutDayAlreadyExistsException(LocalDate date) {
-        super("Workout for date " + date + " already exists");
+        super("Trening na dzień " + date + " już istnieje.");
     }
 }

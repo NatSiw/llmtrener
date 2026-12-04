@@ -7,25 +7,25 @@ import jakarta.validation.constraints.Size;
 import pl.edu.zut.llmtrener.entities.enums.Equipment;
 
 public record PlanUsersPreferencesRequest(
-        @NotNull(message = "Days cannot be null")
-        @Min(value = 1, message = "Days must be between 1 and 84")
-        @Max(value = 84, message = "Days must be between 1 and 84")
+        @NotNull(message = "Liczba dni nie może być pusta.")
+        @Min(value = 1, message = "Liczba dni musi być od 1 do 84.")
+        @Max(value = 84, message = "Liczba dni musi być od 1 do 84.")
         Integer days,
 
-        @NotNull(message = "Workouts per week cannot be null")
-        @Min(value = 1, message = "Workouts per week must be between 1 and 7")
-        @Max(value = 7, message = "Workouts per week must be between 1 and 7")
+        @NotNull(message = "Liczba treningów w tygodniu nie może być pusta.")
+        @Min(value = 1, message = "Liczba treningów w tygodniu musi być od 1 do 7.")
+        @Max(value = 7, message = "Liczba treningów w tygodniu musi być od 1 do 7.")
         Integer workoutsPerWeek,
 
-        @NotNull(message = "Minutes per workout cannot be null")
-        @Min(value = 10, message = "Minutes per workout must be between 10 and 360")
-        @Max(value = 360, message = "Minutes per workout must be between 10 and 360")
+        @NotNull(message = "Czas treningu nie może być pusty.")
+        @Min(value = 10, message = "Czas treningu musi być od 10 do 360 minut.")
+        @Max(value = 360, message = "Czas treningu musi być od 10 do 360 minut.")
         Integer minutesPerWorkout,
 
-        @NotNull(message = "Equipment cannot be null")
+        @NotNull(message = "Sprzęt nie może być pusty.")
         Equipment equipment,
 
-        @Size(max = 500, message = "Comment cannot be longer than 500 characters")
+        @Size(max = 500, message = "Komentarz może mieć najwyżej 500 znaków.")
         String comment,
 
         boolean replaceCurrentPlan

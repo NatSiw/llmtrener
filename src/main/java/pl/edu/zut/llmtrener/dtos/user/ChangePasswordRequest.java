@@ -4,10 +4,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record ChangePasswordRequest(
-        @NotBlank(message = "Current password cannot be blank")
+        @NotBlank(message = "Obecne hasło nie może być puste.")
         String currentPassword,
 
-        @NotBlank(message = "New password cannot be blank")
-        @Size(min = 6, message = "New password must be at least 6 characters")
+        @NotBlank(message = "Nowe hasło nie może być puste.")
+        @Size(min = 6, message = "Nowe hasło musi mieć co najmniej 6 znaków.")
         String newPassword
 ) {}

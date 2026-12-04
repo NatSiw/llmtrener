@@ -4,10 +4,10 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 public record LoginRequest(
-        @NotBlank(message = "Email cannot be blank")
-        @Email(message = "Invalid email format")
+        @NotBlank(message = "E-mail nie może być pusty.")
+        @Email(message = "Nieprawidłowy format e-maila.")
         String email,
 
-        @NotBlank(message = "Password cannot be blank")
+        @NotBlank(message = "Hasło nie może być puste.")
         String password
 ) {}

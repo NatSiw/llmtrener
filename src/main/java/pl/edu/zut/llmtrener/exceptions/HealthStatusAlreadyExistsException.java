@@ -4,6 +4,6 @@ import java.time.LocalDate;
 
 public class HealthStatusAlreadyExistsException extends RuntimeException {
     public HealthStatusAlreadyExistsException(LocalDate date) {
-        super("Health status for date " + date + " already exists");
+        super("Wpis zdrowia dla dnia " + date + " już istnieje.");
     }
 }

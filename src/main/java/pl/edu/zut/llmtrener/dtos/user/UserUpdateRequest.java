@@ -8,31 +8,31 @@ import pl.edu.zut.llmtrener.entities.enums.Gender;
 import java.time.LocalDate;
 
 public record UserUpdateRequest(
-        @NotBlank(message = "Name cannot be blank")
+        @NotBlank(message = "Nazwa nie może być pusta.")
         String name,
 
-        @NotBlank(message = "Email cannot be blank")
-        @Email(message = "Invalid email format")
+        @NotBlank(message = "E-mail nie może być pusty.")
+        @Email(message = "Nieprawidłowy format e-maila.")
         String email,
 
-        @NotNull(message = "Gender cannot be null")
+        @NotNull(message = "Płeć nie może być pusta.")
         Gender gender,
 
-        @NotNull(message = "Birth date cannot be null")
-        @Past(message = "Birth date must be in the past")
+        @NotNull(message = "Data urodzenia nie może być pusta.")
+        @Past(message = "Data urodzenia musi być w przeszłości.")
         LocalDate birthDate,
 
-        @NotNull(message = "Height cannot be null")
-        @Positive(message = "Height must be greater than 0")
+        @NotNull(message = "Wzrost nie może być pusty.")
+        @Positive(message = "Wzrost musi być większy od 0.")
         Integer height,
 
-        @NotNull(message = "Weight cannot be null")
-        @Positive(message = "Weight must be greater than 0")
+        @NotNull(message = "Waga nie może być pusta.")
+        @Positive(message = "Waga musi być większa od 0.")
         Double weight,
 
-        @NotNull(message = "Goal cannot be null")
+        @NotNull(message = "Cel nie może być pusty.")
         FitnessGoal goal,
 
-        @NotNull(message = "Advancement level cannot be null")
+        @NotNull(message = "Poziom zaawansowania nie może być pusty.")
         AdvancementLevel advancementLevel
 ) {}

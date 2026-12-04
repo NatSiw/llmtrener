@@ -4,6 +4,6 @@ import java.time.LocalDate;
 
 public class FutureWorkoutStatusException extends RuntimeException {
     public FutureWorkoutStatusException(LocalDate date) {
-        super("Workout on " + date + " is in the future, it needs to be PLANNED without RPE and feedback");
+        super("Trening z dnia " + date + " jest w przyszłości, może być tylko zaplanowany, bez RPE i komentarza.");
     }
 }

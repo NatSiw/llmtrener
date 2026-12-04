@@ -3,6 +3,6 @@ import pl.edu.zut.llmtrener.entities.enums.AdvancementLevel;
 
 public class ExerciseTooAdvancedException extends RuntimeException {
     public ExerciseTooAdvancedException(String exerciseName, AdvancementLevel userLevel) {
-        super("Exercise '" + exerciseName + "' is too advanced for level " + userLevel);
+        super("Ćwiczenie '" + exerciseName + "' jest zbyt zaawansowane dla poziomu " + userLevel + ".");
     }
 }

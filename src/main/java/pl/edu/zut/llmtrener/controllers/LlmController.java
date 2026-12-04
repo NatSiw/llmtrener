@@ -33,7 +33,7 @@ public class LlmController {
     }
 
     @PostMapping("/plan/accept")
-    public ResponseEntity<List<WorkoutDayResponse>> acceptPlan(@RequestBody @NotEmpty(message = "Plan cannot be empty") List<@Valid MyWorkoutDayCreateRequest> requests, @RequestParam(defaultValue = "false") boolean replaceCurrentPlan) {
+    public ResponseEntity<List<WorkoutDayResponse>> acceptPlan(@RequestBody @NotEmpty(message = "Plan nie może być pusty.") List<@Valid MyWorkoutDayCreateRequest> requests, @RequestParam(defaultValue = "false") boolean replaceCurrentPlan) {
         return ResponseEntity.status(HttpStatus.CREATED).body(workoutDayService.acceptAiPlan(requests, replaceCurrentPlan));
     }
 

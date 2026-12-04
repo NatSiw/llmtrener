@@ -14,23 +14,23 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record WorkoutDayUpdateRequest(
-        @NotNull(message = "Date cannot be null")
+        @NotNull(message = "Data nie może być pusta.")
         LocalDate date,
 
-        @NotBlank(message = "Name cannot be blank")
+        @NotBlank(message = "Nazwa nie może być pusta.")
         String name,
 
-        @NotNull(message = "Status cannot be null")
+        @NotNull(message = "Status nie może być pusty.")
         WorkoutStatus status,
 
-        @Min(value = 1, message = "RPE must be between 1 and 10")
-        @Max(value = 10, message = "RPE must be between 1 and 10")
+        @Min(value = 1, message = "RPE musi być od 1 do 10.")
+        @Max(value = 10, message = "RPE musi być od 1 do 10.")
         Integer rpe,
 
-        @Size(max = 255, message = "Feedback cannot be longer than 255 characters")
+        @Size(max = 255, message = "Komentarz może mieć najwyżej 255 znaków.")
         String userFeedback,
 
-        @NotEmpty(message = "Exercises cannot be empty")
+        @NotEmpty(message = "Trening musi mieć co najmniej jedno ćwiczenie.")
         @Valid
         List<WorkoutExerciseCreateRequest> exercises
 ) {}

@@ -9,24 +9,24 @@ import pl.edu.zut.llmtrener.entities.enums.ExerciseCategory;
 import pl.edu.zut.llmtrener.entities.enums.MuscleGroup;
 
 public record ExerciseUpdateRequest(
-        @NotBlank(message = "Name cannot be blank")
+        @NotBlank(message = "Nazwa nie może być pusta.")
         String name,
 
         String description,
 
-        @NotNull(message = "Category cannot be null")
+        @NotNull(message = "Kategoria nie może być pusta.")
         ExerciseCategory category,
 
-        @NotNull(message = "Muscle group cannot be null")
+        @NotNull(message = "Partia mięśni nie może być pusta.")
         MuscleGroup muscleGroup,
 
-        @NotNull(message = "Advancement level cannot be null")
+        @NotNull(message = "Poziom zaawansowania nie może być pusty.")
         AdvancementLevel advancementLevel,
 
-        @NotNull(message = "MET cannot be null")
-        @Positive(message = "MET must be greater than 0")
+        @NotNull(message = "MET nie może być pusty.")
+        @Positive(message = "MET musi być większy od 0.")
         Double met,
 
-        @NotNull(message = "Equipment cannot be null")
+        @NotNull(message = "Sprzęt nie może być pusty.")
         Equipment equipment
 ) {}

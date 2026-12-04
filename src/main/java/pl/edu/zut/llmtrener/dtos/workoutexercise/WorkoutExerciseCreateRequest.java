@@ -5,19 +5,19 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 
 public record WorkoutExerciseCreateRequest(
-        @NotNull(message = "Exercise ID cannot be null")
+        @NotNull(message = "Id ćwiczenia nie może być puste.")
         Long exerciseId,
 
-        @NotNull(message = "Sets cannot be null")
-        @Positive(message = "Sets must be greater than 0")
+        @NotNull(message = "Liczba serii nie może być pusta.")
+        @Positive(message = "Liczba serii musi być większa od 0.")
         Integer sets,
 
-        @Positive(message = "Reps must be greater than 0")
+        @Positive(message = "Liczba powtórzeń musi być większa od 0.")
         Integer reps,
 
-        @PositiveOrZero(message = "Weight must be positive or zero")
+        @PositiveOrZero(message = "Ciężar nie może być ujemny.")
         Double weightKg,
 
-        @Positive(message = "Duration must be greater than 0")
+        @Positive(message = "Liczba minut musi być większa od 0.")
         Integer durationMinutes
 ) {}

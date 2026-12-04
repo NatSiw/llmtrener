@@ -8,22 +8,22 @@ import jakarta.validation.constraints.PastOrPresent;
 import java.time.LocalDate;
 
 public record HealthStatusUpdateRequest(
-        @NotNull(message = "Date cannot be null")
-        @PastOrPresent(message = "Health status date cannot be in the future")
+        @NotNull(message = "Data nie może być pusta.")
+        @PastOrPresent(message = "Data wpisu zdrowia nie może być w przyszłości.")
         LocalDate date,
 
-        @NotNull(message = "Wellbeing cannot be null")
-        @Min(value = 1, message = "Wellbeing must be between 1 and 10")
-        @Max(value = 10, message = "Wellbeing must be between 1 and 10")
+        @NotNull(message = "Samopoczucie nie może być puste.")
+        @Min(value = 1, message = "Samopoczucie musi być od 1 do 10.")
+        @Max(value = 10, message = "Samopoczucie musi być od 1 do 10.")
         Integer wellbeing,
 
-        @NotNull(message = "Sleep quality cannot be null")
-        @Min(value = 1, message = "Sleep quality must be between 1 and 10")
-        @Max(value = 10, message = "Sleep quality must be between 1 and 10")
+        @NotNull(message = "Jakość snu nie może być pusta.")
+        @Min(value = 1, message = "Jakość snu musi być od 1 do 10.")
+        @Max(value = 10, message = "Jakość snu musi być od 1 do 10.")
         Integer sleepQuality,
 
-        @NotNull(message = "Physical exhaustion cannot be null")
-        @Min(value = 1, message = "Physical exhaustion must be between 1 and 10")
-        @Max(value = 10, message = "Physical exhaustion must be between 1 and 10")
+        @NotNull(message = "Zmęczenie nie może być puste.")
+        @Min(value = 1, message = "Zmęczenie musi być od 1 do 10.")
+        @Max(value = 10, message = "Zmęczenie musi być od 1 do 10.")
         Integer physicalExhaustion
 ) {}

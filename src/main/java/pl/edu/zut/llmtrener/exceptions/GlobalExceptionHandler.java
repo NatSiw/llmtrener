@@ -55,7 +55,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, String>> handleUnreadableBody(HttpMessageNotReadableException ex) {
         Map<String, String> error = new HashMap<>();
-        error.put("error", "Invalid request body. Check JSON syntax");
+        error.put("error", "Niepoprawna składnia JSON.");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 
@@ -91,7 +91,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ServerException.class)
     public ResponseEntity<Map<String, String>> handleAiUnavailable(ServerException ex) {
         Map<String, String> error = new HashMap<>();
-        error.put("error", "AI model is temporarily unavailable. Please try again later.");
+        error.put("error", "Ten model AI jest chwilowo niedostępny. Spróbuj później.");
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
     }
 
@@ -99,10 +99,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleAiClientError(ClientException ex) {
         Map<String, String> error = new HashMap<>();
         if (ex.code() == 429) {
-            error.put("error", "AI request limit reached. Please try again later.");
+            error.put("error", "Przekroczono limit zapytań do modelu AI. Spróbuj później.");
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(error);
         }
-        error.put("error", "AI service error. Please try again later.");
+        error.put("error", "Wystąpił błąd po stronie dostawcy modelu AI. Spróbuj później.");
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(error);
     }
 }

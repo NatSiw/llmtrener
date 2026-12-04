@@ -4,6 +4,6 @@ import java.time.LocalDate;
 
 public class PlanDateConflictException extends RuntimeException {
     public PlanDateConflictException(LocalDate date, LocalDate planStartDate) {
-        super("Cannot plan a workout on " + date + ": new plan can start on " + planStartDate + " at the earliest");
+        super("Nie można zaplanować treningu w dniu " + date + ": nowy plan może zacząć się najwcześniej " + planStartDate + ".");
     }
 }
