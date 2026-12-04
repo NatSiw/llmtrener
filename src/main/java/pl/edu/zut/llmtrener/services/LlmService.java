@@ -69,7 +69,8 @@ public class LlmService {
             - Do not draw conclusions from correlations with fewer than 5 pairs.
             - Treat a correlation as meaningful if it is between 0.5 and 1, or between -0.5 and -1.
             - Write observations in simple language and do not mention raw correlation values.
-            - Use the analysis when planning, for example avoid hard workouts on days that are often bad, and explain your decision in the message.
+            - Use the analysis when planning. If a day of the week is often bad based on the statistics (for example poor sleep, low wellbeing, high exhaustion or high rpe), plan a light workout or no workout on those days of the week, list these dates in the message.
+            - You get plan dates with their days of the week. Use these days to match the plan with the statistics calculated by the day of the week. Do not calculate days of the week by yourself.
             
             When creating a new plan:
             - The plan includes the given number of days starting from the start date of the plan, with the given number of workouts per week.
@@ -113,7 +114,12 @@ public class LlmService {
     }
 
     public PlanLlmProposition generatePlan(PlanUsersPreferencesRequest request, LocalDate planStartDate){
-        String userMessage = "Create a workout plan.\nUser's preferences: " + jsonMapper.writeValueAsString(request) +"\nUser's profile: " + jsonMapper.writeValueAsString(buildPlanUsersData(request.equipment())) + "\nToday's date: " + LocalDate.now() + "\nPlan start date: " + planStartDate;
+        String planDates = "";
+        for (int i = 0; i < request.days(); i++) {
+            LocalDate date = planStartDate.plusDays(i);
+            planDates += date + " " + date.getDayOfWeek() + "\n";
+        }
+        String userMessage ="Create a workout plan.\nUser's preferences: " + jsonMapper.writeValueAsString(request) +"\nUser's profile: " + jsonMapper.writeValueAsString(buildPlanUsersData(request.equipment())) + "\nToday's date: " + LocalDate.now() + "\nPlan start date: " + planStartDate + "\nPlan dates with days of the week:\n" + planDates;
         PlanLlmProposition proposition = chatClient.prompt().system(PROMPT).user(userMessage).call().entity(PlanLlmProposition.class);
         LocalDate planEndDate = planStartDate.plusDays(request.days() - 1);
         List<MyWorkoutDayCreateRequest> workoutDaysInRange = proposition.workoutDays().stream()
