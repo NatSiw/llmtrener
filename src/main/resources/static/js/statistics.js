@@ -8,7 +8,7 @@ async function loadSummary(){
     document.getElementById("completed").textContent = summary.completedWorkouts;
     document.getElementById("skipped").textContent = summary.skippedWorkouts;
     document.getElementById("kcal").textContent = summary.burnedKcal;
-    document.getElementById("avg-rpe").textContent = summary.averageRpe;
+    document.getElementById("avg-rpe").textContent = formatAverage(summary.averageRpe);
 
     let avgKcal = summary.burnedKcal / 30;
 
@@ -18,14 +18,14 @@ async function loadSummary(){
 async function loadStatistics() {
     const response = await sendRequest("GET", "/workout-days/me/statistics");
     const statistics = await response.json();
-    document.getElementById("sleep-last7").textContent = statistics.last7Days.avgSleepQuality ?? "–";
-    document.getElementById("sleep-earlier").textContent = statistics.earlierDays.avgSleepQuality ?? "–";
-    document.getElementById("wellbeing-last7").textContent = statistics.last7Days.avgWellbeing ?? "–";
-    document.getElementById("wellbeing-earlier").textContent = statistics.earlierDays.avgWellbeing ?? "–";
-    document.getElementById("exhaustion-last7").textContent = statistics.last7Days.avgPhysicalExhaustion ?? "–";
-    document.getElementById("exhaustion-earlier").textContent = statistics.earlierDays.avgPhysicalExhaustion ?? "–";
-    document.getElementById("rpe-last7").textContent = statistics.last7Days.avgRpe ?? "–";
-    document.getElementById("rpe-earlier").textContent = statistics.earlierDays.avgRpe ?? "–";
+    document.getElementById("sleep-last7").textContent = formatAverage(statistics.last7Days.avgSleepQuality);
+    document.getElementById("sleep-earlier").textContent = formatAverage(statistics.earlierDays.avgSleepQuality);
+    document.getElementById("wellbeing-last7").textContent = formatAverage(statistics.last7Days.avgWellbeing);
+    document.getElementById("wellbeing-earlier").textContent = formatAverage(statistics.earlierDays.avgWellbeing);
+    document.getElementById("exhaustion-last7").textContent = formatAverage(statistics.last7Days.avgPhysicalExhaustion);
+    document.getElementById("exhaustion-earlier").textContent = formatAverage(statistics.earlierDays.avgPhysicalExhaustion);
+    document.getElementById("rpe-last7").textContent = formatAverage(statistics.last7Days.avgRpe);
+    document.getElementById("rpe-earlier").textContent = formatAverage(statistics.earlierDays.avgRpe);
 
     showCorrelation("sleep-correlation", "snem", statistics.sleepRpeCorrelation, statistics.healthRpePairs);
     showCorrelation("wellbeing-correlation", "samopoczuciem", statistics.wellbeingRpeCorrelation, statistics.healthRpePairs);
@@ -41,13 +41,20 @@ function showWeek(byDayOfWeek) {
         const day = byDayOfWeek[DAY_KEYS[i]];
         const row = document.createElement("tr");
         addCell(row, DAY_NAMES[i]);
-        addCell(row, day.avgSleepQuality ?? "–");
-        addCell(row, day.avgWellbeing ?? "–");
-        addCell(row, day.avgPhysicalExhaustion ?? "–");
-        addCell(row, day.avgRpe ?? "–");
+        addCell(row, formatAverage(day.avgSleepQuality));
+        addCell(row, formatAverage(day.avgWellbeing));
+        addCell(row, formatAverage(day.avgPhysicalExhaustion));
+        addCell(row, formatAverage(day.avgRpe));
         addCell(row, day.healthEntries);
         body.appendChild(row);
     }
+}
+
+function formatAverage(value) {
+    if (value === null) {
+        return "–";
+    }
+    return value.toFixed(1);
 }
 
 function addCell(row, value) {
@@ -67,6 +74,5 @@ function showCorrelation(elementId, name, correlation, pairs) {
     }
 }
 
-loadUsername();
 loadSummary();
 loadStatistics();

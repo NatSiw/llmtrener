@@ -13,26 +13,27 @@
 <main class="container text-center py-5">
     <h1>LLM TRENER</h1>
     <p class="fs-5">Twój wirtualny trener personalny</p>
-    <h2 class="h4 mt-4 mb-4">Dołącz do nas!</h2>
+    <div class="card-main mx-auto p-4 rounded-4 shadow mt-4">
+    <h2 class="h4 mb-4">Dołącz do nas!</h2>
 
     <form id="register-form">
         <div class="row">
             <div class="col-md-4">
-                <input id="email" type="email" class="form-control input-main rounded-pill text-center border-0 mb-3" placeholder="email@address.com" required>
-                <input id="password" type="password" minlength="6" class="form-control input-main rounded-pill text-center border-0 mb-3" placeholder="hasło" required>
-                <input id="name" type="text" class="form-control input-main rounded-pill text-center border-0 mb-3" placeholder="nazwa użytkownika" required>
+                <input id="email" type="email" class="form-control rounded-pill text-center mb-3" placeholder="email@address.com" required>
+                <input id="password" type="password" minlength="6" class="form-control rounded-pill text-center mb-3" placeholder="hasło" required>
+                <input id="name" type="text" class="form-control rounded-pill text-center mb-3" placeholder="nazwa użytkownika" required>
             </div>
 
             <div class="col-md-4">
 
-                <input id="birthDate" type="date" class="form-control input-main rounded-pill text-center border-0 mb-3" title="data urodzenia" required>
-                <select id="gender" class="form-select input-main rounded-pill text-center border-0 mb-3" required>
+                <input id="birthDate" type="date" class="form-control rounded-pill text-center mb-3" title="data urodzenia" required>
+                <select id="gender" class="form-select rounded-pill text-center mb-3" required>
                     <option value="" selected disabled hidden>płeć</option>
                     <option value="FEMALE">kobieta</option>
                     <option value="MALE">mężczyzna</option>
                 </select>
-                <select id="advancementLevel" class="form-select input-main rounded-pill text-center border-0 mb-3" required>
-                    <option value="" selected disabled hidden>poziom zaawansowania</option>
+                <select id="advancementLevel" class="form-select rounded-pill text-center mb-3" required>
+                    <option value="" selected disabled hidden>poziom</option>
                     <option value="BEGINNER">początkujący</option>
                     <option value="INTERMEDIATE">średniozaawansowany</option>
                     <option value="ADVANCED">zaawansowany</option>
@@ -40,9 +41,9 @@
             </div>
 
             <div class="col-md-4">
-                <input id="height" type="number" min="1" class="form-control input-main rounded-pill text-center border-0 mb-3" placeholder="wzrost (cm)" required>
-                <input id="weight" type="number" min="1" step="0.1" class="form-control input-main rounded-pill text-center border-0 mb-3" placeholder="waga (kg)" required>
-                <select id="goal" class="form-select input-main rounded-pill text-center border-0 mb-3" required>
+                <input id="height" type="number" min="1" class="form-control rounded-pill text-center mb-3" placeholder="wzrost (cm)" required>
+                <input id="weight" type="number" min="1" step="0.1" class="form-control rounded-pill text-center mb-3" placeholder="waga (kg)" required>
+                <select id="goal" class="form-select rounded-pill text-center mb-3" required>
                     <option value="" selected disabled hidden>cel</option>
                     <option value="FAT_LOSS">redukcja</option>
                     <option value="MUSCLE_GAIN">budowa mięśni</option>
@@ -56,11 +57,14 @@
 
         <div class="narrow mx-auto mt-3">
             <div id="register-error" class="alert alert-danger d-none"></div>
+            <p class="small mb-2">Zakładając konto, akceptujesz <a href="privacy.html" class="text-reset">politykę prywatności</a>.</p>
             <button type="submit" class="btn btn-main rounded-pill w-100 mb-3">Załóż konto</button>
             <a href="index.html" class="fw-bold text-reset text-decoration-none">Masz już konto? Zaloguj się</a>
         </div>
     </form>
+    </div>
 </main>
+<footer class="text-center small py-3"><a href="privacy.html" class="text-reset">Polityka prywatności</a></footer>
 <script src="js/api.js"></script>
 <script src="js/register.js"></script>
 </body>

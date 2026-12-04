@@ -10,8 +10,8 @@
 </head>
 
 <body class="min-vh-100">
-<nav class="navbar px-4">
-    <span class="fs-3 fw-semibold">LLM TRENER</span>
+<nav class="navbar px-4 shadow-sm">
+    <span class="fs-3 fw-semibold"><img src="images/logo.png" alt="" height="36" class="me-2">LLM TRENER</span>
     <div>
         <a href="home.html" class="text-reset fw-bold text-decoration-none me-4">Kalendarz</a>
         <a href="plan-new.html" class="text-reset fw-bold text-decoration-none me-4">Nowy plan</a>
@@ -20,23 +20,43 @@
     </div>
 </nav>
 
-<main class="container text-center py-3">
-    <h1 class="mb-3">Cześć, <span id="username"></span>!</h1>
+<main class="container text-center py-4">
+    <h1 class="mb-4">Twoje statystyki</h1>
 
-    <div class="card-main mx-auto p-3 rounded-4 shadow">
-        <h2 class="h4 mb-2">Ostatnie 30 dni</h2>
+    <div class="card-main mx-auto p-4 rounded-4 shadow">
+        <h2 class="h4 mb-3">Ostatnie 30 dni</h2>
 
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <p class="mb-1">Treningi wykonane: <b id="completed"></b></p>
-                <p class="mb-1">Treningi pominięte: <b id="skipped"></b></p>
-                <p class="mb-1">Spalone kcal: <b id="kcal"></b></p>
-                <p class="mb-1">Średnie kcal dziennie: <b id="avg-kcal"></b></p>
-                <p class="mb-1">Średnie RPE: <b id="avg-rpe"></b></p>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-tile rounded-4 p-2 h-100">
+                    <div class="fs-3 fw-bold" id="completed"></div>
+                    <div class="small">treningi wykonane</div>
+                </div>
             </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-tile rounded-4 p-2 h-100">
+                    <div class="fs-3 fw-bold" id="skipped"></div>
+                    <div class="small">treningi pominięte</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-tile rounded-4 p-2 h-100">
+                    <div class="fs-3 fw-bold" id="kcal"></div>
+                    <div class="small">spalone kcal (<span id="avg-kcal"></span> dziennie)</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-tile rounded-4 p-2 h-100">
+                    <div class="fs-3 fw-bold" id="avg-rpe"></div>
+                    <div class="small">średnie RPE</div>
+                </div>
+            </div>
+        </div>
 
+        <div class="row mb-4">
             <div class="col-md-6">
-                <table class="w-100">
+                <h2 class="h5 mb-2">Ostatni tydzień a wcześniej</h2>
+                <table class="table table-sm mb-0">
                     <thead>
                         <tr><th></th><th>Ostatnie 7 dni</th><th>Wcześniej</th></tr>
                     </thead>
@@ -48,16 +68,19 @@
                     </tbody>
                 </table>
             </div>
+
+            <div class="col-md-6">
+                <h2 class="h5 mb-2">Co wpływa na Twoje treningi</h2>
+                <div id="correlations">
+                    <p class="mb-2" id="sleep-correlation"></p>
+                    <p class="mb-2" id="wellbeing-correlation"></p>
+                    <p class="mb-2" id="exhaustion-correlation"></p>
+                </div>
+            </div>
         </div>
 
-        <h2 class="h4 mb-2">Co wpływa na Twoje treningi</h2>
-        <div id="correlations" class="mb-3">
-            <p class="mb-1" id="sleep-correlation">Gdy śpisz gorzej, treningi wydają Ci się cięższe.</p>
-            <p class="mb-1" id="wellbeing-correlation">Samopoczucie nie ma wyraźnego związku z treningami.</p>
-            <p class="mb-1" id="exhaustion-correlation">Zmęczenie: za mało danych, żeby coś stwierdzić.</p>
-        </div>
-
-        <table class="w-100">
+        <h2 class="h5 mb-2">Dni tygodnia</h2>
+        <table class="table table-sm mb-0">
             <thead>
                 <tr><th>Dzień</th><th>Sen</th><th>Samopoczucie</th><th>Zmęczenie</th><th>RPE</th><th>Wpisów</th></tr>
             </thead>
@@ -67,6 +90,7 @@
         </table>
     </div>
 </main>
+<footer class="text-center small py-3"><a href="privacy.html" class="text-reset">Polityka prywatności</a></footer>
 <script src="js/api.js"></script>
 <script src="js/statistics.js"></script>
 </body>

@@ -63,6 +63,7 @@ async function loadDayWorkout() {
         }
 
         const entryParagraph = document.createElement("p");
+        entryParagraph.className = "exercise-item";
         entryParagraph.textContent = entryText;
         entriesContainer.appendChild(entryParagraph);
     }
