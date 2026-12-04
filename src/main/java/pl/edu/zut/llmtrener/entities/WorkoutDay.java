@@ -12,7 +12,9 @@ import java.util.List;
 @Setter
 @Getter
 @Entity
-@Table(name = "workout_days")
+@Table(name = "workout_days", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_workout_day_user_date", columnNames = {"user_id", "date"})
+})
 public class WorkoutDay {
 
     @Id
