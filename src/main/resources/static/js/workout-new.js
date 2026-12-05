@@ -136,7 +136,7 @@ document.getElementById("add-exercise-button").addEventListener("click", functio
     document.getElementById("workout-error").classList.add("d-none");
 
     if (document.getElementById("exercises").value === "") {
-        showWorkoutError("Wybierz ćwiczenie");
+        showWorkoutError("Wybierz ćwiczenie.");
         return;
     }
 
@@ -152,19 +152,39 @@ document.getElementById("add-exercise-button").addEventListener("click", functio
     const bothFilled = workoutEntry.reps !== null && workoutEntry.durationMinutes !== null;
 
     if (workoutEntry.sets === null || bothEmpty || bothFilled) {
-        showWorkoutError("Wpisz serie oraz albo powtórzenia, albo minuty");
+        showWorkoutError("Wpisz serie oraz albo powtórzenia, albo minuty.");
         return;
     }
 
     if (workoutEntry.sets < 0 || workoutEntry.reps < 0 || workoutEntry.weightKg < 0 || workoutEntry.durationMinutes < 0) {
-        showWorkoutError("Wartości nie mogą być ujemne");
+        showWorkoutError("Wartości nie mogą być ujemne.");
+        return;
+    }
+
+    if (workoutEntry.sets > 20) {
+        showWorkoutError("Liczba serii musi być od 1 do 20.");
+        return;
+    }
+
+    if (workoutEntry.reps > 200) {
+        showWorkoutError("Liczba powtórzeń musi być od 1 do 200.");
+        return;
+    }
+
+    if (workoutEntry.weightKg > 500) {
+        showWorkoutError("Ciężar musi być od 0 do 500 kg.");
+        return;
+    }
+
+    if (workoutEntry.durationMinutes > 360) {
+        showWorkoutError("Liczba minut musi być od 1 do 360.");
         return;
     }
 
     if (!Number.isInteger(workoutEntry.sets)
         || (workoutEntry.reps !== null && !Number.isInteger(workoutEntry.reps))
         || (workoutEntry.durationMinutes !== null && !Number.isInteger(workoutEntry.durationMinutes))) {
-        showWorkoutError("Serie, powtórzenia i minuty muszą być liczbami całkowitymi");
+        showWorkoutError("Serie, powtórzenia i minuty muszą być liczbami całkowitymi.");
         return;
     }
 
@@ -183,7 +203,7 @@ document.getElementById("workout-form").addEventListener("submit", async functio
     event.preventDefault();
 
     if (workoutEntries.length === 0) {
-        showWorkoutError("Dodaj co najmniej jedno ćwiczenie");
+        showWorkoutError("Dodaj co najmniej jedno ćwiczenie.");
         return;
     }
 
@@ -217,7 +237,7 @@ document.getElementById("exercise-types").addEventListener("change", fillExercis
 
 document.getElementById("exercises").addEventListener("change", function () {
     const chosenExercise = availableExercises.find(exercise => exercise.id === Number(this.value));
-    document.getElementById("exercise-help").title = chosenExercise.description || "Brak opisu";
+    document.getElementById("exercise-help").title = chosenExercise.description || "Brak opisu.";
 });
 
 loadExercises();

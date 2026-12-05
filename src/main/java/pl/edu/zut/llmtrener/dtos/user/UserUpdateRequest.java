@@ -6,6 +6,7 @@ import pl.edu.zut.llmtrener.entities.enums.FitnessGoal;
 import pl.edu.zut.llmtrener.entities.enums.Gender;
 
 import java.time.LocalDate;
+import java.time.Period;
 
 public record UserUpdateRequest(
         @NotBlank(message = "Nazwa nie może być pusta.")
@@ -19,15 +20,16 @@ public record UserUpdateRequest(
         Gender gender,
 
         @NotNull(message = "Data urodzenia nie może być pusta.")
-        @Past(message = "Data urodzenia musi być w przeszłości.")
         LocalDate birthDate,
 
         @NotNull(message = "Wzrost nie może być pusty.")
-        @Positive(message = "Wzrost musi być większy od 0.")
+        @Min(value = 90, message = "Wzrost musi być od 90 do 250 cm.")
+        @Max(value = 250, message = "Wzrost musi być od 90 do 250 cm.")
         Integer height,
 
         @NotNull(message = "Waga nie może być pusta.")
-        @Positive(message = "Waga musi być większa od 0.")
+        @Min(value = 30, message = "Waga musi być od 30 do 300 kg.")
+        @Max(value = 300, message = "Waga musi być od 30 do 300 kg.")
         Double weight,
 
         @NotNull(message = "Cel nie może być pusty.")
@@ -35,4 +37,13 @@ public record UserUpdateRequest(
 
         @NotNull(message = "Poziom zaawansowania nie może być pusty.")
         AdvancementLevel advancementLevel
-) {}
+) {
+    @AssertTrue(message = "Wiek musi być od 18 do 100 lat.")
+    public boolean isAgeInRange() {
+        if (birthDate == null) {
+            return true;
+        }
+        int age = Period.between(birthDate, LocalDate.now()).getYears();
+        return age >= 18 && age <= 100;
+    }
+}
