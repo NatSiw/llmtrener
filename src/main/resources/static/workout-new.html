@@ -28,9 +28,35 @@
             <input id="name" type="text" class="form-control rounded-pill text-center mb-3" placeholder="nazwa treningu" required>
 
             <h2 class="h4 mb-3">Ćwiczenia</h2>
-
-            <select id="exercises" class="form-select rounded-pill text-center mb-3">
-                <option value="" selected disabled hidden>wybierz ćwiczenie</option>
+            <div class="row">
+                <div class="col-md-4">
+                    <select id="filter-equipment" class="form-select rounded-pill text-center mb-3">
+                        <option value="">Każdy sprzęt</option>
+                        <option value="NONE">Bez sprzętu</option>
+                        <option value="BASIC">Podstawowy sprzęt</option>
+                        <option value="GYM">Siłownia</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select id="filter-level" class="form-select rounded-pill text-center mb-3">
+                        <option value="">Każdy poziom</option>
+                        <option value="BEGINNER">Początkujący</option>
+                        <option value="INTERMEDIATE">Średniozaawansowany</option>
+                        <option value="ADVANCED">Zaawansowany</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select id="filter-category" class="form-select rounded-pill text-center mb-3">
+                        <option value="">Każda kategoria</option>
+                        <option value="STRENGTH">Siłowe</option>
+                        <option value="CARDIO">Cardio</option>
+                        <option value="FLEXIBILITY">Rozciąganie</option>
+                        <option value="CALISTHENICS">Kalistenika</option>
+                    </select>
+                </div>
+            </div>
+            <select id="exercises" size="6" class="form-select rounded-4 text-center mb-3">
+                <option value="" selected disabled hidden>Wybierz ćwiczenie</option>
             </select>
 
             <div class="row">

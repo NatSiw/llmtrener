@@ -3,8 +3,38 @@ let availableExercises = [];
 let workoutEntries = [];
 let dayWorkout;
 
+const ALLOWED_EQUIPMENT = {
+    NONE: ["NONE"],
+    BASIC: ["NONE", "BASIC"],
+    GYM: ["NONE", "BASIC", "GYM"]
+};
+const ALLOWED_LEVELS = {
+    BEGINNER: ["BEGINNER"],
+    INTERMEDIATE: ["BEGINNER", "INTERMEDIATE"],
+    ADVANCED: ["BEGINNER", "INTERMEDIATE", "ADVANCED"]
+};
+
 if (dayDate === null) {
     window.location.href = "home.html";
+}
+
+async function loadDayWorkout() {
+    const response = await sendRequest("GET", "/workout-days/me");
+    const allWorkouts = await response.json();
+    dayWorkout = allWorkouts.find(workout => workout.date === dayDate);
+
+    if (dayWorkout === undefined) {
+        document.getElementById("form-title").textContent = "Nowy trening";
+        return;
+    }
+
+    document.getElementById("form-title").textContent = "Edytuj trening";
+    document.getElementById("name").value = dayWorkout.name;
+
+    for (const savedEntry of dayWorkout.exercises){
+        workoutEntries.push(savedEntry);
+        showEntry(savedEntry);
+    }
 }
 
 async function loadExercises() {
@@ -16,11 +46,23 @@ async function loadExercises() {
 
 function fillExerciseSelect() {
     const exerciseSelect = document.getElementById("exercises");
-    for (let i = 0; i < availableExercises.length; i++) {
-        const option = document.createElement("option");
-        option.value = availableExercises[i].id;
-        option.textContent = availableExercises[i].name;
-        exerciseSelect.appendChild(option);
+    const equipmentFilter = document.getElementById("filter-equipment").value;
+    const levelFilter = document.getElementById("filter-level").value;
+    const categoryFilter = document.getElementById("filter-category").value;
+
+    exerciseSelect.length = 1;
+
+    for (const exercise of availableExercises) {
+        const equipmentMatches = equipmentFilter === "" || ALLOWED_EQUIPMENT[equipmentFilter].includes(exercise.equipment);
+        const levelMatches = levelFilter === "" || ALLOWED_LEVELS[levelFilter].includes(exercise.advancementLevel);
+        const categoryMatches = categoryFilter === "" || exercise.category === categoryFilter;
+
+        if (equipmentMatches && levelMatches && categoryMatches) {
+            const option = document.createElement("option");
+            option.value = exercise.id;
+            option.textContent = exercise.name;
+            exerciseSelect.appendChild(option);
+        }
     }
 }
 
@@ -140,24 +182,9 @@ document.getElementById("workout-form").addEventListener("submit", async functio
     }
 });
 
-async function loadDayWorkout() {
-    const response = await sendRequest("GET", "/workout-days/me");
-    const allWorkouts = await response.json();
-    dayWorkout = allWorkouts.find(workout => workout.date === dayDate);
-
-    if (dayWorkout === undefined) {
-        document.getElementById("form-title").textContent = "Nowy trening";
-        return;
-    }
-
-    document.getElementById("form-title").textContent = "Edytuj trening";
-    document.getElementById("name").value = dayWorkout.name;
-
-    for (const savedEntry of dayWorkout.exercises){
-        workoutEntries.push(savedEntry);
-        showEntry(savedEntry);
-    }
-}
+document.getElementById("filter-equipment").addEventListener("change", fillExerciseSelect);
+document.getElementById("filter-level").addEventListener("change", fillExerciseSelect);
+document.getElementById("filter-category").addEventListener("change", fillExerciseSelect);
 
 loadExercises();
 
