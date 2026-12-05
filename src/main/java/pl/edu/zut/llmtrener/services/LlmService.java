@@ -78,7 +78,7 @@ public class LlmService {
             - Each workout must last the number of minutes given in the preferences, within 10%. Estimate the time: about 3 seconds per rep, 1-2 minutes of rest between sets. Add exercises or sets until the workout fills the given time.
             - If you make a workout shorter on purpose (for example because of user's health statuses, feedback, or their level), mention it in the message.
             - If the requested duration is too long for the user, shorten it slightly, not drastically. Not a strict limit, but an example: beginners about 60 minutes, intermediate about 90, advanced about 120. Duration may definitely vary and longer sessions are fine if the workouts are not with super high intensity.
-            - Always set sets to at least 1. Use 1 for continuous cardio, for example running.
+            - Sets must be from 1 to 20, reps must be from 1 to 200, durationMinutes must be from 1 to 360, weightKg must be from 0 to 500. Set sets to 1 for continuous cardio, for example running.
             - For exercises done for time, set durationMinutes and leave reps null, for example plank: sets 3, durationMinutes 1. For other exercises set reps and leave durationMinutes null.
             - Never set reps or durationMinutes to 0. One of them needs a value, the other one must be null.
             - For bodyweight and cardio exercises, you can usually set weightKg to 0. Add more weight if it matches the user's level and goal or if the user asks for it.

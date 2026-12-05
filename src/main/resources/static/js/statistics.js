@@ -66,11 +66,11 @@ function addCell(row, value) {
 function showCorrelation(elementId, name, correlation, pairs) {
     const element = document.getElementById(elementId);
     if (pairs < 5 || correlation === null) {
-        element.textContent = "Zbyt mało danych, by określić korelację między RPE a " + name;
+        element.textContent = "Zbyt mało danych, by określić korelację między RPE a " + name + ".";
     } else if (Math.abs(correlation) >= 0.5) {
-        element.textContent = "Wyraźny związek między RPE a " + name + " (r = " + correlation + ")";
+        element.textContent = "Wyraźny związek między RPE a " + name + " (r = " + correlation + ").";
     } else {
-        element.textContent = "Brak wyraźnego związku między RPE a " + name + " (r = " + correlation + ")";
+        element.textContent = "Brak wyraźnego związku między RPE a " + name + " (r = " + correlation + ").";
     }
 }
 

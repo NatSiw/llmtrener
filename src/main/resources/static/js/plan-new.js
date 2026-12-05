@@ -14,7 +14,7 @@ async function loadPlanStartDate() {
 
     const startDateParts = planStartDate.split("-").reverse();
     const planInfo = document.getElementById("plan-info");
-    planInfo.textContent = "Nowy plan zacznie się od " + startDateParts.join(".");
+    planInfo.textContent = "Nowy plan zacznie się od " + startDateParts.join(".") + ".";
     planInfo.classList.remove("d-none");
 }
 
