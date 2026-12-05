@@ -8,6 +8,7 @@ import pl.edu.zut.llmtrener.entities.enums.MuscleGroup;
 
 public record ExerciseResponse(
         Long id,
+        String type,
         String name,
         String description,
         ExerciseCategory category,
@@ -19,6 +20,7 @@ public record ExerciseResponse(
     public static ExerciseResponse fromEntity(Exercise exercise) {
         return new ExerciseResponse(
                 exercise.getId(),
+                exercise.getType(),
                 exercise.getName(),
                 exercise.getDescription(),
                 exercise.getCategory(),

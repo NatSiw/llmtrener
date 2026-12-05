@@ -9,6 +9,9 @@ import pl.edu.zut.llmtrener.entities.enums.ExerciseCategory;
 import pl.edu.zut.llmtrener.entities.enums.MuscleGroup;
 
 public record ExerciseUpdateRequest(
+        @NotBlank(message = "Rodzaj nie może być pusty.")
+        String type,
+
         @NotBlank(message = "Nazwa nie może być pusta.")
         String name,
 

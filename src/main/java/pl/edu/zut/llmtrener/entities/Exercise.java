@@ -24,6 +24,9 @@ public class Exercise {
     @Column(nullable = false, unique = true)
     private String name;
 
+    @Column(nullable = false)
+    private String type;
+
     private String description;
 
     @Enumerated(EnumType.STRING)
@@ -50,7 +53,8 @@ public class Exercise {
 
     public Exercise() {}
 
-    public Exercise(String name, String description, ExerciseCategory category, MuscleGroup muscleGroup, AdvancementLevel advancementLevel, Double met, Equipment equipment) {
+    public Exercise(String type, String name, String description, ExerciseCategory category, MuscleGroup muscleGroup, AdvancementLevel advancementLevel, Double met, Equipment equipment) {
+        this.type = type;
         this.name = name;
         this.description = description;
         this.category = category;

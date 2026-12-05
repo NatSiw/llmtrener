@@ -41,6 +41,7 @@ public class ExerciseService {
 
         Exercise exercise = new Exercise();
         exercise.setName(request.name());
+        exercise.setType(request.type());
         exercise.setDescription(request.description());
         exercise.setCategory(request.category());
         exercise.setMuscleGroup(request.muscleGroup());
@@ -60,6 +61,7 @@ public class ExerciseService {
         }
 
         exercise.setName(request.name());
+        exercise.setType(request.type());
         exercise.setDescription(request.description());
         exercise.setCategory(request.category());
         exercise.setMuscleGroup(request.muscleGroup());
