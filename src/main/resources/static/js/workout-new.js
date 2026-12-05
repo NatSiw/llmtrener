@@ -40,24 +40,52 @@ async function loadDayWorkout() {
 async function loadExercises() {
     const response = await sendRequest("GET", "/exercises");
     availableExercises = await response.json();
-    fillExerciseSelect();
+    fillTypeSelect();
     loadDayWorkout();
 }
 
-function fillExerciseSelect() {
-    const exerciseSelect = document.getElementById("exercises");
+function matchesFilters(exercise) {
     const equipmentFilter = document.getElementById("filter-equipment").value;
     const levelFilter = document.getElementById("filter-level").value;
     const categoryFilter = document.getElementById("filter-category").value;
 
-    exerciseSelect.length = 1;
+    const equipmentMatches = equipmentFilter === "" || ALLOWED_EQUIPMENT[equipmentFilter].includes(exercise.equipment);
+    const levelMatches = levelFilter === "" || ALLOWED_LEVELS[levelFilter].includes(exercise.advancementLevel);
+    const categoryMatches = categoryFilter === "" || exercise.category === categoryFilter;
+
+    return equipmentMatches && levelMatches && categoryMatches;
+}
+
+function fillTypeSelect() {
+    const typeSelect = document.getElementById("exercise-types");
+    const selectedType = typeSelect.value;
+    const shownTypes = [];
+
+    typeSelect.length = 0;
 
     for (const exercise of availableExercises) {
-        const equipmentMatches = equipmentFilter === "" || ALLOWED_EQUIPMENT[equipmentFilter].includes(exercise.equipment);
-        const levelMatches = levelFilter === "" || ALLOWED_LEVELS[levelFilter].includes(exercise.advancementLevel);
-        const categoryMatches = categoryFilter === "" || exercise.category === categoryFilter;
+        if (matchesFilters(exercise) && !shownTypes.includes(exercise.type)) {
+            shownTypes.push(exercise.type);
+            const option = document.createElement("option");
+            option.value = exercise.type;
+            option.textContent = exercise.type;
+            typeSelect.appendChild(option);
+        }
+    }
 
-        if (equipmentMatches && levelMatches && categoryMatches) {
+    typeSelect.value = selectedType;
+    fillExerciseSelect();
+}
+
+function fillExerciseSelect() {
+    const exerciseSelect = document.getElementById("exercises");
+    const selectedType = document.getElementById("exercise-types").value;
+
+    exerciseSelect.length = 0;
+    document.getElementById("exercise-help").title = "Wybierz ćwiczenie, aby zobaczyć opis";
+
+    for (const exercise of availableExercises) {
+        if (exercise.type === selectedType && matchesFilters(exercise)) {
             const option = document.createElement("option");
             option.value = exercise.id;
             option.textContent = exercise.name;
@@ -182,9 +210,15 @@ document.getElementById("workout-form").addEventListener("submit", async functio
     }
 });
 
-document.getElementById("filter-equipment").addEventListener("change", fillExerciseSelect);
-document.getElementById("filter-level").addEventListener("change", fillExerciseSelect);
-document.getElementById("filter-category").addEventListener("change", fillExerciseSelect);
+document.getElementById("filter-equipment").addEventListener("change", fillTypeSelect);
+document.getElementById("filter-level").addEventListener("change", fillTypeSelect);
+document.getElementById("filter-category").addEventListener("change", fillTypeSelect);
+document.getElementById("exercise-types").addEventListener("change", fillExerciseSelect);
+
+document.getElementById("exercises").addEventListener("change", function () {
+    const chosenExercise = availableExercises.find(exercise => exercise.id === Number(this.value));
+    document.getElementById("exercise-help").title = chosenExercise.description || "Brak opisu";
+});
 
 loadExercises();
 

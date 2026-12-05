@@ -55,9 +55,16 @@
                     </select>
                 </div>
             </div>
-            <select id="exercises" size="6" class="form-select rounded-4 text-center mb-3">
-                <option value="" selected disabled hidden>Wybierz ćwiczenie</option>
-            </select>
+            <div class="row">
+                <div class="col-md-6">
+                    <label for="exercise-types" class="form-label small mb-1">Rodzaj</label>
+                    <select id="exercise-types" size="6" class="form-select rounded-4 text-center mb-3"></select>
+                </div>
+                <div class="col-md-6">
+                    <label for="exercises" class="form-label small mb-1">Ćwiczenie <span id="exercise-help" class="badge rounded-pill bg-secondary" title="Wybierz ćwiczenie, aby zobaczyć opis">?</span></label>
+                    <select id="exercises" size="6" class="form-select rounded-4 text-center mb-3"></select>
+                </div>
+            </div>
 
             <div class="row">
                 <div class="col-md-3">
