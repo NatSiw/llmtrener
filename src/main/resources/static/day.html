@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>LLM Trener - dzień</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="css/style.css" rel="stylesheet">
     <link href="images/logo.png" rel="icon">
 </head>
@@ -16,20 +17,32 @@
         <a href="home.html" class="nav-active fw-bold text-decoration-none me-4">Kalendarz</a>
         <a href="plan-new.html" class="text-reset fw-bold text-decoration-none me-4">Nowy plan</a>
         <a href="statistics.html" class="text-reset fw-bold text-decoration-none me-4">Statystyki</a>
-        <a href="profile.html" class="btn btn-main rounded-pill">Profil</a>
+        <div class="dropdown d-inline-block">
+            <button class="btn btn-main rounded-pill" data-bs-toggle="dropdown" aria-label="Profil"><i class="bi bi-person-circle"></i></button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="profile.html">Ustawienia konta</a></li>
+                <li><button id="nav-logout-button" class="dropdown-item">Wyloguj</button></li>
+            </ul>
+        </div>
     </div>
 </nav>
 
 <main class="container text-center py-4">
-    <div class="mb-4">
-        <a id="prev-day" href="home.html" class="btn btn-main rounded-pill align-middle">&lt;</a>
-        <h1 class="d-inline mx-3 align-middle" id="day-date"></h1>
-        <a id="next-day" href="home.html" class="btn btn-main rounded-pill align-middle">&gt;</a>
+    <div class="row align-items-center mb-4">
+        <div class="col-2 text-start">
+            <a id="back-link" href="home.html" class="btn btn-main rounded-pill">&larr; Wróć</a>
+        </div>
+        <div class="col-8">
+            <a id="prev-day" href="home.html" class="btn btn-main rounded-pill align-middle">&lt;</a>
+            <h1 class="d-inline mx-3 align-middle" id="day-date"></h1>
+            <a id="next-day" href="home.html" class="btn btn-main rounded-pill align-middle">&gt;</a>
+        </div>
+        <div class="col-2"></div>
     </div>
 
-    <div class="row">
+    <div class="row mb-3">
         <div class="col-md-8">
-            <div class="card-main p-4 rounded-4 shadow mb-3">
+            <div class="card-main p-4 rounded-4 shadow h-100">
                 <h2 class="h4 mb-3" id="workout-name"></h2>
 
                 <div class="row" id="workout-details">
@@ -43,48 +56,86 @@
                             <option value="SKIPPED">Pominięty</option>
                         </select>
                         <input id="rpe" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-3" placeholder="RPE (1-10)">
-                        <textarea id="feedback" maxlength="255" rows="3" class="form-control rounded-4 mb-3" placeholder="Komentarz"></textarea>
+                        <textarea id="feedback" maxlength="255" rows="5" class="form-control rounded-4 mb-3" placeholder="Komentarz"></textarea>
 
                         <div id="workout-error" class="alert alert-danger d-none"></div>
                         <div id="workout-success" class="alert alert-success d-none">Zapisano zmiany</div>
+                    </div>
 
+                    <div class="col-md-3 mt-3">
                         <button id="save-button" class="btn btn-main rounded-pill w-100 mb-2">Zapisz</button>
+                    </div>
+                    <div class="col-md-3 mt-3">
                         <a id="edit-workout-link" href="workout-new.html" class="btn btn-main rounded-pill w-100 mb-2">Edytuj trening</a>
-                        <button id="delete-button" class="btn btn-main rounded-pill w-100">Usuń trening</button>
+                    </div>
+                    <div class="col-md-3 mt-3">
+                        <button id="delete-button" class="btn btn-main rounded-pill w-100 mb-2">Usuń trening</button>
+                    </div>
+                    <div class="col-md-3 mt-3">
+                        <button id="show-repeat-button" class="btn btn-main rounded-pill w-100 mb-2">Powtórz</button>
                     </div>
                 </div>
 
                 <div id="no-workout" class="d-none">
-                    <p>Na ten dzień nie ma treningu.</p>
+                    <p>Na ten dzień nie ma treningu. </p>
                     <a id="add-first-workout-link" href="workout-new.html" class="btn btn-main rounded-pill px-4">Dodaj trening</a>
                 </div>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="card-main p-4 rounded-4 shadow mb-3">
+            <div class="card-main p-4 rounded-4 shadow h-100">
                 <h2 class="h4 mb-3">Zdrowie</h2>
 
                 <form id="health-form">
                     <label for="wellbeing" class="form-label mb-1">Samopoczucie</label>
-                    <input id="wellbeing" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-2" placeholder="1-10" required>
+                    <input id="wellbeing" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-3" placeholder="1-10" required>
                     <label for="sleepQuality" class="form-label mb-1">Sen</label>
-                    <input id="sleepQuality" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-2" placeholder="1-10" required>
+                    <input id="sleepQuality" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-3" placeholder="1-10" required>
                     <label for="physicalExhaustion" class="form-label mb-1">Zmęczenie fizyczne</label>
-                    <input id="physicalExhaustion" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-3" placeholder="1-10" required>
+                    <input id="physicalExhaustion" type="number" min="1" max="10" class="form-control rounded-pill text-center mb-4" placeholder="1-10" required>
                     <div id="health-error" class="alert alert-danger d-none"></div>
                     <div id="health-success" class="alert alert-success d-none">Zapisano zmiany</div>
                     <button id="save-health-button" type="submit" class="btn btn-main rounded-pill w-100 mb-2">Zapisz zdrowie</button>
                     <button id="delete-health-button" type="button" class="btn btn-main rounded-pill w-100 d-none">Usuń wpis</button>
                 </form>
             </div>
+        </div>
+    </div>
 
-            <a id="back-link" href="home.html" class="btn btn-main rounded-pill w-100">Wróć</a>
+    <div class="row">
+        <div class="col-md-8">
+            <div id="repeat-card" class="card-main p-4 rounded-4 shadow mb-3 d-none">
+                <h2 class="h4 mb-3">Powtórz trening</h2>
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="repeat-from" class="form-label small mb-1">Od</label>
+                        <input id="repeat-from" type="date" class="form-control rounded-pill text-center mb-3">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="repeat-every" class="form-label small mb-1">Co ile</label>
+                        <select id="repeat-every" class="form-select rounded-pill text-center mb-3">
+                            <option value="0">Jednorazowo</option>
+                            <option value="7">Co tydzień</option>
+                            <option value="14">Co 2 tygodnie</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="repeat-until" class="form-label small mb-1">Do</label>
+                        <input id="repeat-until" type="date" class="form-control rounded-pill text-center mb-3" disabled>
+                    </div>
+                </div>
+                <div id="repeat-error" class="alert alert-danger d-none"></div>
+                <div id="repeat-success" class="alert alert-success d-none"></div>
+                <button id="repeat-button" class="btn btn-main rounded-pill w-100">Zapisz</button>
+            </div>
         </div>
     </div>
 </main>
 <footer class="text-center small py-3"><a href="privacy.html" class="text-reset">Polityka prywatności</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/api.js"></script>
+<script src="js/nav.js"></script>
 <script src="js/day.js"></script>
 </body>
 </html>

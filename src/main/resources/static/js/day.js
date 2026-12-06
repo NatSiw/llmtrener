@@ -67,7 +67,6 @@ async function loadDayWorkout() {
         entryParagraph.textContent = entryText;
         entriesContainer.appendChild(entryParagraph);
     }
-
 }
 
 document.getElementById("save-button").addEventListener("click", async function () {
@@ -98,6 +97,69 @@ document.getElementById("delete-button").addEventListener("click", async functio
         window.location.reload();
     } else {
         await showError("workout-error", response);
+    }
+});
+
+document.getElementById("show-repeat-button").addEventListener("click", function () {
+    document.getElementById("repeat-card").classList.toggle("d-none");
+});
+
+document.getElementById("repeat-every").addEventListener("change", function () {
+    document.getElementById("repeat-until").disabled = this.value === "0";
+});
+
+document.getElementById("repeat-button").addEventListener("click", async function () {
+    const repeatError = document.getElementById("repeat-error");
+    const repeatSuccess = document.getElementById("repeat-success");
+    repeatError.classList.add("d-none");
+    repeatSuccess.classList.add("d-none");
+
+    const repeatFrom = document.getElementById("repeat-from").value;
+    const repeatEvery = Number(document.getElementById("repeat-every").value);
+    const repeatUntil = document.getElementById("repeat-until").value;
+
+    if (repeatFrom === "") {
+        repeatError.textContent = "Wybierz datę od";
+        repeatError.classList.remove("d-none");
+        return;
+    }
+
+    if (repeatEvery !== 0 && (repeatUntil === "" || repeatUntil < repeatFrom)) {
+        repeatError.textContent = "Wybierz datę do, nie wcześniejszą niż data od";
+        repeatError.classList.remove("d-none");
+        return;
+    }
+
+    const repeatDates = [repeatFrom];
+    if (repeatEvery !== 0) {
+        const fromNumbers = repeatFrom.split("-").map(Number);
+        let daysAdded = repeatEvery;
+        let nextDate = formatDate(new Date(fromNumbers[0], fromNumbers[1] - 1, fromNumbers[2] + daysAdded));
+        while (nextDate <= repeatUntil) {
+            repeatDates.push(nextDate);
+            daysAdded += repeatEvery;
+            nextDate = formatDate(new Date(fromNumbers[0], fromNumbers[1] - 1, fromNumbers[2] + daysAdded));
+        }
+    }
+
+    const repeatedWorkouts = [];
+    for (const repeatDate of repeatDates) {
+        repeatedWorkouts.push({
+            date: repeatDate,
+            name: dayWorkout.name,
+            status: "PLANNED",
+            rpe: null,
+            userFeedback: null,
+            exercises: dayWorkout.exercises
+        });
+    }
+
+    const response = await sendRequest("POST", "/workout-days/me/repeat", repeatedWorkouts);
+    if (response.ok) {
+        repeatSuccess.textContent = "Dodano treningi: " + repeatDates.length;
+        repeatSuccess.classList.remove("d-none");
+    } else {
+        await showError("repeat-error", response);
     }
 });
 
