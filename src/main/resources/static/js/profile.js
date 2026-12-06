@@ -54,14 +54,6 @@ document.getElementById("password-form").addEventListener("submit", async functi
 
 });
 
-document.getElementById("logout-button").addEventListener("click", async function () {
-    const response = await sendRequest("POST", "/auth/logout");
-
-    if (response.ok) {
-        window.location.href = "index.html";
-    }
-});
-
 document.getElementById("delete-account-button").addEventListener("click", async function () {
     if (!confirm("Czy na pewno chcesz usunąć konto?")) {
         return;

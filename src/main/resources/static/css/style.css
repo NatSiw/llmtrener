@@ -1,5 +1,5 @@
 html {
-    font-size: 20px;
+    font-size: 17px;
 }
 
 body {
@@ -7,6 +7,14 @@ body {
     color: #343434;
     display: flex;
     flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+main {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
 }
 
 footer {
@@ -21,6 +29,15 @@ footer {
 .btn-main:hover {
     background-color: #555555;
     color: #FFF7EF;
+}
+
+.btn-main.show {
+    background-color: #555555;
+    color: #FFF7EF;
+}
+
+.dropdown-item:active {
+    background-color: #FEA64E;
 }
 
 .navbar {
@@ -67,8 +84,8 @@ footer {
     display: block;
     background-color: #FED1A4;
     border-radius: 8px;
-    height: 3.2rem;
-    line-height: 3.2rem;
+    height: 4.3rem;
+    line-height: 4.3rem;
     color: inherit;
     text-decoration: none;
 }
@@ -103,12 +120,12 @@ footer {
 }
 
 .scroll-box {
-    max-height: 21rem;
+    max-height: 17rem;
     overflow-y: auto;
 }
 
 .proposal-box {
-    height: calc(100vh - 5rem);
+    height: calc(100vh - 11.5rem);
     overflow-y: auto;
 }
 
