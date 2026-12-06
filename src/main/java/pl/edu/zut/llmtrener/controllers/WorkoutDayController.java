@@ -1,6 +1,7 @@
 package pl.edu.zut.llmtrener.controllers;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -55,6 +56,11 @@ public class WorkoutDayController {
     @PostMapping("/me")
     public ResponseEntity<WorkoutDayResponse> createMyWorkoutDay(@Valid @RequestBody MyWorkoutDayCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.createMyWorkoutDay(request));
+    }
+
+    @PostMapping("/me/repeat")
+    public ResponseEntity<List<WorkoutDayResponse>> createMyWorkoutDays(@RequestBody @NotEmpty(message = "Lista treningów nie może być pusta.") List<@Valid MyWorkoutDayCreateRequest> requests) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createMyWorkoutDays(requests));
     }
 
     @PutMapping("/me/{id}")

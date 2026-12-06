@@ -138,7 +138,7 @@ public class LlmService {
                 .stream().map(WorkoutDayResponse::fromEntity).toList();
         List<HealthStatusResponse> recentHealthStatuses = healthStatusRepository.findByUserIdAndDateAfter(userId, since)
                 .stream().map(HealthStatusResponse::fromEntity).toList();
-        List<ExerciseResponse> availableExercises = exerciseRepository.findByEquipmentInAndAdvancementLevelIn(getAllowedEquipment(equipment), user.getAdvancementLevel().getAllowedLevels())
+        List<ExerciseResponse> availableExercises = exerciseRepository.findByEquipmentInAndAdvancementLevelIn(equipment.getAllowedEquipment(),user.getAdvancementLevel().getAllowedLevels())
                 .stream().map(ExerciseResponse::fromEntity).toList();
 
         return new PlanUsersData(
@@ -158,13 +158,5 @@ public class LlmService {
     private Long getLoggedInUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return (Long) authentication.getPrincipal();
-    }
-
-    private List<Equipment> getAllowedEquipment(Equipment equipment) {
-        return switch (equipment) {
-            case NONE -> List.of(Equipment.NONE);
-            case BASIC -> List.of(Equipment.NONE, Equipment.BASIC);
-            case GYM -> List.of(Equipment.NONE, Equipment.BASIC, Equipment.GYM);
-        };
     }
 }

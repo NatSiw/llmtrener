@@ -19,6 +19,7 @@ import pl.edu.zut.llmtrener.entities.User;
 import pl.edu.zut.llmtrener.entities.WorkoutDay;
 import pl.edu.zut.llmtrener.entities.WorkoutExercise;
 import pl.edu.zut.llmtrener.entities.enums.AdvancementLevel;
+import pl.edu.zut.llmtrener.entities.enums.Equipment;
 import pl.edu.zut.llmtrener.entities.enums.WorkoutStatus;
 import pl.edu.zut.llmtrener.exceptions.*;
 import pl.edu.zut.llmtrener.repositories.ExerciseRepository;
@@ -36,7 +37,6 @@ import java.util.Optional;
 public class WorkoutDayService {
 
     private static final int SUMMARY_DAYS = 30;
-
     private final WorkoutDayRepository repository;
     private final UserRepository userRepository;
     private final ExerciseRepository exerciseRepository;
@@ -130,8 +130,17 @@ public class WorkoutDayService {
     }
 
     @Transactional
-    public List<WorkoutDayResponse> acceptAiPlan(List<MyWorkoutDayCreateRequest> requests, boolean replaceCurrentPlan) {
-        checkIfAiPlanMatchesUserLevel(requests);
+    public List<WorkoutDayResponse> createMyWorkoutDays(List<MyWorkoutDayCreateRequest> requests) {
+        List<WorkoutDayResponse> savedWorkouts = new ArrayList<>();
+        for (MyWorkoutDayCreateRequest request : requests) {
+            savedWorkouts.add(createMyWorkoutDay(request));
+        }
+        return savedWorkouts;
+    }
+
+    @Transactional
+    public List<WorkoutDayResponse> acceptAiPlan(List<MyWorkoutDayCreateRequest> requests, boolean replaceCurrentPlan, Equipment equipment) {
+        checkIfAiPlanExercisesAreAllowed(requests, equipment);
         checkIfAiPlanStartsOnTime(requests, replaceCurrentPlan);
         if (replaceCurrentPlan) {
             repository.deleteByUserIdAndStatusAndDateAfter(getLoggedInUserId(), WorkoutStatus.PLANNED, LocalDate.now());
@@ -258,9 +267,10 @@ public class WorkoutDayService {
         return (Long) authentication.getPrincipal();
     }
 
-    private void checkIfAiPlanMatchesUserLevel(List<MyWorkoutDayCreateRequest> requests) {
+    private void checkIfAiPlanExercisesAreAllowed(List<MyWorkoutDayCreateRequest> requests, Equipment equipment) {
         User user = userRepository.findById(getLoggedInUserId()).orElseThrow(() -> new UserNotFoundException(getLoggedInUserId()));
         List<AdvancementLevel> allowedLevels = user.getAdvancementLevel().getAllowedLevels();
+        List<Equipment> allowedEquipment = equipment.getAllowedEquipment();
 
         for (MyWorkoutDayCreateRequest workout : requests) {
             if (workout.exercises() == null) {
@@ -271,6 +281,9 @@ public class WorkoutDayService {
                         .orElseThrow(() -> new ExerciseNotFoundException(exerciseRequest.exerciseId()));
                 if (!allowedLevels.contains(exercise.getAdvancementLevel())) {
                     throw new ExerciseTooAdvancedException(exercise.getName(), user.getAdvancementLevel());
+                }
+                if (!allowedEquipment.contains(exercise.getEquipment())) {
+                    throw new ExerciseEquipmentNotAllowedException(exercise.getName(), equipment);
                 }
             }
         }

@@ -9,6 +9,7 @@ import pl.edu.zut.llmtrener.dtos.llm.PlanLlmProposition;
 import pl.edu.zut.llmtrener.dtos.llm.PlanUsersPreferencesRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.MyWorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
+import pl.edu.zut.llmtrener.entities.enums.Equipment;
 import pl.edu.zut.llmtrener.services.LlmService;
 import pl.edu.zut.llmtrener.services.WorkoutDayService;
 
@@ -33,8 +34,8 @@ public class LlmController {
     }
 
     @PostMapping("/plan/accept")
-    public ResponseEntity<List<WorkoutDayResponse>> acceptPlan(@RequestBody @NotEmpty(message = "Plan nie może być pusty.") List<@Valid MyWorkoutDayCreateRequest> requests, @RequestParam(defaultValue = "false") boolean replaceCurrentPlan) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(workoutDayService.acceptAiPlan(requests, replaceCurrentPlan));
+    public ResponseEntity<List<WorkoutDayResponse>> acceptPlan(@RequestBody @NotEmpty(message = "Plan nie może być pusty.") List<@Valid MyWorkoutDayCreateRequest> requests, @RequestParam(defaultValue = "false") boolean replaceCurrentPlan, @RequestParam Equipment equipment) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(workoutDayService.acceptAiPlan(requests, replaceCurrentPlan, equipment));
     }
 
     @GetMapping("/plan/start-date")

@@ -68,6 +68,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             ExerciseTooAdvancedException.class,
+            ExerciseEquipmentNotAllowedException.class,
             InvalidWorkoutExerciseException.class,
             FutureWorkoutStatusException.class
     })
