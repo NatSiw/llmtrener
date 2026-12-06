@@ -1,5 +1,6 @@
 let planProposal;
 let proposalReplaceCurrentPlan;
+let proposalEquipment;
 let availableExercises = [];
 
 async function loadExercises() {
@@ -40,11 +41,11 @@ document.getElementById("plan-form").addEventListener("submit", async function (
     if (response.ok) {
         planProposal = await response.json();
         proposalReplaceCurrentPlan = planPreferences.replaceCurrentPlan;
+        proposalEquipment = planPreferences.equipment;
         showProposal();
     } else {
         await showError("plan-error", response);
     }
-
     generateButton.disabled = false;
     planLoading.classList.add("d-none");
 });
@@ -88,12 +89,12 @@ function showProposal() {
         }
     }
 
-    document.getElementById("accept-button").scrollIntoView({ behavior: "smooth", block: "end" });
+    document.getElementById("proposal").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 
 document.getElementById("accept-button").addEventListener("click", async function () {
-    const response = await sendRequest("POST", "/ai/plan/accept?replaceCurrentPlan=" + proposalReplaceCurrentPlan, planProposal.workoutDays);
+    const response = await sendRequest("POST", "/ai/plan/accept?replaceCurrentPlan=" + proposalReplaceCurrentPlan + "&equipment=" + proposalEquipment,planProposal.workoutDays);
     if (response.ok) {
         window.location.href = "home.html";
     } else {

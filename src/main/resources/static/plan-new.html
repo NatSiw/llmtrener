@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>LLM Trener - nowy plan</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="css/style.css" rel="stylesheet">
     <link href="images/logo.png" rel="icon">
 </head>
@@ -16,7 +17,13 @@
         <a href="home.html" class="text-reset fw-bold text-decoration-none me-4">Kalendarz</a>
         <a href="plan-new.html" class="nav-active fw-bold text-decoration-none me-4">Nowy plan</a>
         <a href="statistics.html" class="text-reset fw-bold text-decoration-none me-4">Statystyki</a>
-        <a href="profile.html" class="btn btn-main rounded-pill">Profil</a>
+        <div class="dropdown d-inline-block">
+            <button class="btn btn-main rounded-pill" data-bs-toggle="dropdown" aria-label="Profil"><i class="bi bi-person-circle"></i></button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="profile.html">Ustawienia konta</a></li>
+                <li><button id="nav-logout-button" class="dropdown-item">Wyloguj</button></li>
+            </ul>
+        </div>
     </div>
 </nav>
 
@@ -27,12 +34,12 @@
         <form id="plan-form">
             <div class="row">
                 <div class="col-md-6">
-                    <input id="days" type="number" min="1" max="84" class="form-control rounded-pill text-center mb-3" placeholder="liczba dni (1-84)" required>
-                    <input id="workoutsPerWeek" type="number" min="1" max="7" class="form-control rounded-pill text-center mb-3" placeholder="treningi w tygodniu (1-7)" required>
+                    <input id="days" type="number" min="1" max="84" class="form-control form-control-lg rounded-pill text-center mb-4" placeholder="liczba dni (1-84)" required>
+                    <input id="workoutsPerWeek" type="number" min="1" max="7" class="form-control form-control-lg rounded-pill text-center mb-4" placeholder="treningi w tygodniu (1-7)" required>
                 </div>
                 <div class="col-md-6">
-                    <input id="minutesPerWorkout" type="number" min="10" max="360" class="form-control rounded-pill text-center mb-3" placeholder="minuty na trening (10-360)" required>
-                    <select id="equipment" class="form-select rounded-pill text-center mb-3" required>
+                    <input id="minutesPerWorkout" type="number" min="10" max="360" class="form-control form-control-lg rounded-pill text-center mb-4" placeholder="minuty na trening (10-360)" required>
+                    <select id="equipment" class="form-select form-select-lg rounded-pill text-center mb-4" required>
                         <option value="" selected disabled hidden>sprzęt</option>
                         <option value="NONE">bez sprzętu</option>
                         <option value="BASIC">podstawowy sprzęt</option>
@@ -41,9 +48,9 @@
                 </div>
             </div>
 
-            <textarea id="comment" maxlength="500" rows="3" class="form-control rounded-4 mb-3" placeholder="Dodatkowy komentarz dla trenera (opcjonalnie)"></textarea>
+            <textarea id="comment" maxlength="500" rows="8" class="form-control rounded-4 mb-4" placeholder="Dodatkowy komentarz dla trenera (opcjonalnie)"></textarea>
 
-            <div class="form-check d-inline-block mb-3">
+            <div class="form-check d-inline-block mb-4">
                 <input id="replaceCurrentPlan" type="checkbox" class="form-check-input">
                 <label for="replaceCurrentPlan" class="form-check-label">Zastąp obecny plan</label>
             </div>
@@ -54,10 +61,10 @@
 
             <div class="row">
                 <div class="col-md-6">
-                    <a href="home.html" class="btn btn-main rounded-pill w-100 mb-2">Wróć</a>
+                    <a href="home.html" class="btn btn-main btn-lg rounded-pill w-100 mb-2">Wróć</a>
                 </div>
                 <div class="col-md-6">
-                    <button id="generate-button" type="submit" class="btn btn-main rounded-pill w-100 mb-2">Wygeneruj plan</button>
+                    <button id="generate-button" type="submit" class="btn btn-main btn-lg rounded-pill w-100 mb-2">Wygeneruj plan</button>
                 </div>
             </div>
         </form>
@@ -89,7 +96,9 @@
     </div>
 </main>
 <footer class="text-center small py-3"><a href="privacy.html" class="text-reset">Polityka prywatności</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/api.js"></script>
+<script src="js/nav.js"></script>
 <script src="js/plan-new.js"></script>
 </body>
 </html>
