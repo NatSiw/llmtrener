@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import pl.edu.zut.llmtrener.entities.enums.Equipment;
+import pl.edu.zut.llmtrener.entities.enums.LlmModel;
 
 public record PlanUsersPreferencesRequest(
         @NotNull(message = "Liczba dni nie może być pusta.")
@@ -24,6 +25,9 @@ public record PlanUsersPreferencesRequest(
 
         @NotNull(message = "Sprzęt nie może być pusty.")
         Equipment equipment,
+
+        @NotNull(message = "Model nie może być pusty.")
+        LlmModel model,
 
         @Size(max = 500, message = "Komentarz może mieć najwyżej 500 znaków.")
         String comment,

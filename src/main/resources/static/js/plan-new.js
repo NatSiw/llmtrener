@@ -27,6 +27,7 @@ document.getElementById("plan-form").addEventListener("submit", async function (
         workoutsPerWeek: Number(document.getElementById("workoutsPerWeek").value),
         minutesPerWorkout: Number(document.getElementById("minutesPerWorkout").value),
         equipment: document.getElementById("equipment").value,
+        model: document.getElementById("model").value,
         comment: document.getElementById("comment").value,
         replaceCurrentPlan: document.getElementById("replaceCurrentPlan").checked
     };
@@ -60,6 +61,14 @@ function showProposal() {
         analysisContainer.appendChild(observationParagraph);
     }
     document.getElementById("message").textContent = planProposal.message;
+
+    const removedExercisesBox = document.getElementById("removed-exercises");
+    if (planProposal.removedExercises.length > 0) {
+        removedExercisesBox.textContent = "Usunięto ćwiczenia które nie są dozwolone dla twojego poziomu lub sprzętu: " + planProposal.removedExercises.join(", ") + ". Możesz zaakceptować plan bez nich albo wygenerować nowy.";
+        removedExercisesBox.classList.remove("d-none");
+    } else {
+        removedExercisesBox.classList.add("d-none");
+    }
     document.getElementById("proposal").classList.remove("d-none");
 
     const workoutsContainer = document.getElementById("proposal-workouts");
