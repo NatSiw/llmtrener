@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotEmpty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pl.edu.zut.llmtrener.dtos.llm.PlanLlmProposition;
+import pl.edu.zut.llmtrener.dtos.llm.FilteredPlanResponse;
 import pl.edu.zut.llmtrener.dtos.llm.PlanUsersPreferencesRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.MyWorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
@@ -29,7 +29,7 @@ public class LlmController {
     }
 
     @PostMapping("/plan")
-    public ResponseEntity<PlanLlmProposition> generatePlan(@Valid @RequestBody PlanUsersPreferencesRequest request) {
+    public ResponseEntity<FilteredPlanResponse> generatePlan(@Valid @RequestBody PlanUsersPreferencesRequest request) {
         return ResponseEntity.ok(service.generatePlan(request, workoutDayService.getPlanStartDate(request.replaceCurrentPlan())));
     }
 

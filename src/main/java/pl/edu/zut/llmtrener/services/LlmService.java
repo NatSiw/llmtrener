@@ -2,16 +2,20 @@ package pl.edu.zut.llmtrener.services;
 
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import pl.edu.zut.llmtrener.dtos.exercise.ExerciseResponse;
 import pl.edu.zut.llmtrener.dtos.healthstatus.HealthStatusResponse;
+import pl.edu.zut.llmtrener.dtos.llm.FilteredPlanResponse;
 import pl.edu.zut.llmtrener.dtos.llm.PlanLlmProposition;
 import pl.edu.zut.llmtrener.dtos.llm.PlanUsersData;
 import pl.edu.zut.llmtrener.dtos.llm.PlanUsersPreferencesRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.MyWorkoutDayCreateRequest;
 import pl.edu.zut.llmtrener.dtos.workoutday.WorkoutDayResponse;
+import pl.edu.zut.llmtrener.dtos.workoutexercise.WorkoutExerciseCreateRequest;
+import pl.edu.zut.llmtrener.entities.Exercise;
 import pl.edu.zut.llmtrener.entities.User;
 import pl.edu.zut.llmtrener.entities.enums.Equipment;
 import pl.edu.zut.llmtrener.exceptions.UserNotFoundException;
@@ -20,9 +24,13 @@ import pl.edu.zut.llmtrener.repositories.HealthStatusRepository;
 import pl.edu.zut.llmtrener.repositories.UserRepository;
 import pl.edu.zut.llmtrener.repositories.WorkoutDayRepository;
 import pl.edu.zut.llmtrener.statistics.StatisticsCalculator;
+
 import tools.jackson.databind.json.JsonMapper;
 
+
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -113,19 +121,52 @@ public class LlmService {
         this.jsonMapper = jsonMapper;
     }
 
-    public PlanLlmProposition generatePlan(PlanUsersPreferencesRequest request, LocalDate planStartDate){
+    public FilteredPlanResponse generatePlan(PlanUsersPreferencesRequest request, LocalDate planStartDate){
         String planDates = "";
         for (int i = 0; i < request.days(); i++) {
             LocalDate date = planStartDate.plusDays(i);
             planDates += date + " " + date.getDayOfWeek() + "\n";
         }
-        String userMessage ="Create a workout plan.\nUser's preferences: " + jsonMapper.writeValueAsString(request) +"\nUser's profile: " + jsonMapper.writeValueAsString(buildPlanUsersData(request.equipment())) + "\nToday's date: " + LocalDate.now() + "\nPlan start date: " + planStartDate + "\nPlan dates with days of the week:\n" + planDates;
-        PlanLlmProposition proposition = chatClient.prompt().system(PROMPT).user(userMessage).call().entity(PlanLlmProposition.class);
+        PlanUsersData usersData = buildPlanUsersData(request.equipment());
+        String userMessage ="Create a workout plan.\nUser's preferences: " + jsonMapper.writeValueAsString(request) +"\nUser's profile: " + jsonMapper.writeValueAsString(usersData) + "\nToday's date: " + LocalDate.now() + "\nPlan start date: " + planStartDate + "\nPlan dates with days of the week:\n" + planDates;
+        PlanLlmProposition proposition = chatClient.prompt().options(GoogleGenAiChatOptions.builder().model(request.model().getModelName())).system(PROMPT).user(userMessage).call().entity(PlanLlmProposition.class);
         LocalDate planEndDate = planStartDate.plusDays(request.days() - 1);
         List<MyWorkoutDayCreateRequest> workoutDaysInRange = proposition.workoutDays().stream()
                 .filter(workoutDay -> !workoutDay.date().isAfter(planEndDate))
                 .toList();
-        return new PlanLlmProposition(proposition.analysis(), proposition.message(), workoutDaysInRange);
+
+        List<Long> allowedExerciseIds = usersData.availableExercises().stream().map(ExerciseResponse::id).toList();
+        DateTimeFormatter polishDateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        List<String> removedExercises = new ArrayList<>();
+        List<MyWorkoutDayCreateRequest> allowedWorkoutDays = new ArrayList<>();
+
+        for (MyWorkoutDayCreateRequest workoutDay : workoutDaysInRange) {
+            if (workoutDay.exercises() == null) {
+                continue;
+            }
+            List<WorkoutExerciseCreateRequest> allowedEntries = new ArrayList<>();
+            for (WorkoutExerciseCreateRequest entry : workoutDay.exercises()) {
+                if (allowedExerciseIds.contains(entry.exerciseId())) {
+                    Integer reps = entry.reps();
+                    if (reps != null && reps == 0) {
+                        reps = null;
+                    }
+                    Integer durationMinutes = entry.durationMinutes();
+                    if (durationMinutes != null && durationMinutes == 0) {
+                        durationMinutes = null;
+                    }
+                    allowedEntries.add(new WorkoutExerciseCreateRequest(entry.exerciseId(), entry.sets(), reps, entry.weightKg(), durationMinutes));
+                } else {
+                    String exerciseName = exerciseRepository.findById(entry.exerciseId()).map(Exercise::getName).orElse("Nieznane ćwiczenie");
+                    removedExercises.add(exerciseName + " (" + workoutDay.date().format(polishDateFormat) + ")");
+                }
+            }
+            if (!allowedEntries.isEmpty()) {
+                allowedWorkoutDays.add(new MyWorkoutDayCreateRequest(workoutDay.date(), workoutDay.name(), workoutDay.status(), workoutDay.rpe(), workoutDay.userFeedback(), allowedEntries));
+            }
+        }
+
+        return new FilteredPlanResponse(proposition.analysis(), proposition.message(), allowedWorkoutDays, removedExercises);
     }
 
     private PlanUsersData buildPlanUsersData(Equipment equipment) {
