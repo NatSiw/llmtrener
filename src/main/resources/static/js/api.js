@@ -1,7 +1,8 @@
 async function sendRequest(method, url, body) {
+    const token = document.cookie.split("; ").find(cookie => cookie.startsWith("XSRF-TOKEN=")).split("=")[1];
     const response = await fetch(url, {
         method: method,
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": token },
         body: JSON.stringify(body)
     });
 
