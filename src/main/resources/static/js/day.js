@@ -142,8 +142,11 @@ document.getElementById("repeat-button").addEventListener("click", async functio
         }
     }
 
+    const allWorkoutsResponse = await sendRequest("GET", "/workout-days/me");
+    const allWorkouts = await allWorkoutsResponse.json();
+    const freeDates = repeatDates.filter(repeatDate => !allWorkouts.some(workout => workout.date === repeatDate));
     const repeatedWorkouts = [];
-    for (const repeatDate of repeatDates) {
+    for (const repeatDate of freeDates) {
         repeatedWorkouts.push({
             date: repeatDate,
             name: dayWorkout.name,
@@ -156,7 +159,7 @@ document.getElementById("repeat-button").addEventListener("click", async functio
 
     const response = await sendRequest("POST", "/workout-days/me/repeat", repeatedWorkouts);
     if (response.ok) {
-        repeatSuccess.textContent = "Dodano treningi: " + repeatDates.length;
+        repeatSuccess.textContent = "Dodano treningi: " + freeDates.length + ". Pominięto dni z treningiem: " + repeatDates.filter(repeatDate => !freeDates.includes(repeatDate)).join(", ");
         repeatSuccess.classList.remove("d-none");
     } else {
         await showError("repeat-error", response);
