@@ -3,10 +3,7 @@ package pl.edu.zut.llmtrener.config;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import pl.edu.zut.llmtrener.entities.Exercise;
-import pl.edu.zut.llmtrener.entities.HealthStatus;
 import pl.edu.zut.llmtrener.entities.User;
-import pl.edu.zut.llmtrener.entities.WorkoutDay;
-import pl.edu.zut.llmtrener.entities.WorkoutExercise;
 import pl.edu.zut.llmtrener.entities.enums.AdvancementLevel;
 import pl.edu.zut.llmtrener.entities.enums.Equipment;
 import pl.edu.zut.llmtrener.entities.enums.ExerciseCategory;
@@ -14,33 +11,22 @@ import pl.edu.zut.llmtrener.entities.enums.FitnessGoal;
 import pl.edu.zut.llmtrener.entities.enums.Gender;
 import pl.edu.zut.llmtrener.entities.enums.MuscleGroup;
 import pl.edu.zut.llmtrener.entities.enums.Role;
-import pl.edu.zut.llmtrener.entities.enums.WorkoutStatus;
 import pl.edu.zut.llmtrener.repositories.ExerciseRepository;
-import pl.edu.zut.llmtrener.repositories.HealthStatusRepository;
 import pl.edu.zut.llmtrener.repositories.UserRepository;
-import pl.edu.zut.llmtrener.repositories.WorkoutDayRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Random;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
 
     private final ExerciseRepository exerciseRepository;
     private final UserRepository userRepository;
-    private final HealthStatusRepository healthStatusRepository;
-    private final WorkoutDayRepository workoutDayRepository;
-    private final Random random = new Random();
-    private static final List<String> RICH_DATA_USERS = List.of("senna@ex.com", "silny@ex.com", "zwykla@ex.com", "pon@ex.com", "wypalony@ex.com");
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
 
-    public DataInitializer(ExerciseRepository exerciseRepository, UserRepository userRepository, HealthStatusRepository healthStatusRepository, WorkoutDayRepository workoutDayRepository, BCryptPasswordEncoder bCryptPasswordEncoder) {
+    public DataInitializer(ExerciseRepository exerciseRepository, UserRepository userRepository, BCryptPasswordEncoder bCryptPasswordEncoder) {
         this.exerciseRepository = exerciseRepository;
         this.userRepository = userRepository;
-        this.healthStatusRepository = healthStatusRepository;
-        this.workoutDayRepository = workoutDayRepository;
         this.bCryptPasswordEncoder = bCryptPasswordEncoder;
     }
 
@@ -50,162 +36,116 @@ public class DataInitializer implements CommandLineRunner {
             return;
         }
 
-        List<Exercise> exercises = createExercises();
-        List<User> users = createUsers();
-        createHealthStatuses(users);
-        createWorkoutDays(users, exercises);
+        createExercises();
+        createAdmin();
     }
 
-    private void createWorkoutDays(List<User> users, List<Exercise> exercises) {
-        String[] goodFeedback = {"ez, mogłabym więcej", "petarda", "lekko poszło, dawaj więcej"};
-        String[] badFeedback = {"umieram", "ledwo rzyję, wszystko boli", "za cienzko, nie dałeeeem rady"};
-        String[] normalFeedback = {"spoko", "ok bylo", "średnio, ale dałem radę", "mam dosc"};
-
-        for (User user : users) {
-            String email = user.getEmail();
-            int completedCount = RICH_DATA_USERS.contains(email) ? 8 : 3;
-
-            for (int i = 0; i < completedCount + 2; i++) {
-                WorkoutDay day;
-                if (i < completedCount) {
-                    LocalDate date = LocalDate.now().minusDays(1 + (completedCount - 1 - i) * 3);
-                    int rpe;
-                    if (email.equals("admin@example.com") || email.equals("silny@ex.com")) {
-                        rpe = random.nextInt(3) + 2;
-                    } else if (email.equals("adas@example.com")) {
-                        rpe = random.nextInt(2) + 9;
-                    } else if (email.equals("senna@ex.com")) {
-                        rpe = 12 - sennaSleep(date);
-                    } else if (email.equals("pon@ex.com")) {
-                        rpe = date.getDayOfWeek() == DayOfWeek.MONDAY ? 9 : 4;
-                    } else if (email.equals("wypalony@ex.com")) {
-                        rpe = date.isAfter(LocalDate.now().minusDays(7)) ? 9 : 4;
-                    } else {
-                        rpe = random.nextInt(4) + 5;
-                    }
-
-                    String feedback;
-                    if (rpe >= 8) {
-                        feedback = badFeedback[random.nextInt(badFeedback.length)];
-                    } else if (rpe <= 4) {
-                        feedback = goodFeedback[random.nextInt(goodFeedback.length)];
-                    } else {
-                        feedback = normalFeedback[random.nextInt(normalFeedback.length)];
-                    }
-                    day = new WorkoutDay(user, date, "Trening " + (i + 1), WorkoutStatus.COMPLETED, rpe, feedback);
-                } else {
-                    day = new WorkoutDay(user, LocalDate.now().plusDays((i - completedCount + 1) * 2), "Trening " + (i + 1), WorkoutStatus.PLANNED, null, null);
-                }
-
-                int exerciseCount = random.nextInt(3) + 3;
-                for (int j = 0; j < exerciseCount; j++) {
-                    Exercise exercise = exercises.get(random.nextInt(exercises.size()));
-                    if (exercise.getCategory() == ExerciseCategory.CARDIO) {
-                        day.getExercises().add(new WorkoutExercise(day, exercise, 1, null, 0.0, 20));
-                    } else {
-                        day.getExercises().add(new WorkoutExercise(day, exercise, 3, 10, 0.0, null));
-                    }
-                }
-
-                workoutDayRepository.save(day);
-            }
-        }
+    private void createAdmin() {
+        userRepository.save(new User(null, "admin", "admin@example.com", bCryptPasswordEncoder.encode("admin1"), Gender.FEMALE, LocalDate.of(2002, 12, 7), 165, 75.0, FitnessGoal.GENERAL_FITNESS, AdvancementLevel.BEGINNER, Role.ADMIN));
     }
 
-    private void createHealthStatuses(List<User> users) {
-        for (User user : users) {
-            String email = user.getEmail();
-            int healthDays = 10;
-            if (RICH_DATA_USERS.contains(email)) {
-                healthDays = 28;
-            } else if (email.equals("nowa@ex.com")) {
-                healthDays = 3;
-            }
-
-            for (int i = 0; i < healthDays; i++) {
-                LocalDate date = LocalDate.now().minusDays(i);
-                int wellbeing;
-                int sleepQuality;
-                int physicalExhaustion;
-                if (email.equals("admin@example.com") || email.equals("silny@ex.com")) {
-                    wellbeing = random.nextInt(2) + 9;
-                    sleepQuality = random.nextInt(2) + 9;
-                    physicalExhaustion = random.nextInt(2) + 1;
-                } else if (email.equals("adas@example.com")) {
-                    wellbeing = random.nextInt(2) + 2;
-                    sleepQuality = random.nextInt(2) + 2;
-                    physicalExhaustion = random.nextInt(2) + 9;
-                } else if (email.equals("senna@ex.com")) {
-                    wellbeing = random.nextInt(2) + 5;
-                    sleepQuality = sennaSleep(date);
-                    physicalExhaustion = random.nextInt(2) + 5;
-                } else if (email.equals("pon@ex.com")) {
-                    boolean monday = date.getDayOfWeek() == DayOfWeek.MONDAY;
-                    wellbeing = monday ? 4 : 7;
-                    sleepQuality = monday ? 2 : 8;
-                    physicalExhaustion = monday ? 7 : 3;
-                } else if (email.equals("wypalony@ex.com")) {
-                    boolean lastWeek = date.isAfter(LocalDate.now().minusDays(7));
-                    wellbeing = lastWeek ? 3 : 8;
-                    sleepQuality = lastWeek ? 3 : 8;
-                    physicalExhaustion = lastWeek ? 9 : 3;
-                } else {
-                    wellbeing = random.nextInt(5) + 4;
-                    sleepQuality = random.nextInt(5) + 4;
-                    physicalExhaustion = random.nextInt(5) + 3;
-                }
-                healthStatusRepository.save(new HealthStatus(user, date, wellbeing, sleepQuality, physicalExhaustion));
-            }
-        }
-    }
-
-    private int sennaSleep(LocalDate date) {
-        return 2 + date.getDayOfMonth() % 5;
-    }
-
-    private List<User> createUsers() {
-        List<User> users = List.of(
-                new User(null, "Adam Kowalski", "adas@example.com", bCryptPasswordEncoder.encode("adampass"), Gender.MALE, LocalDate.of(1995, 5, 10), 180, 80.5, FitnessGoal.MUSCLE_GAIN, AdvancementLevel.BEGINNER, Role.USER),
-                new User(null, "Ewa Nowak", "ewa@example.com", bCryptPasswordEncoder.encode("ewapass"), Gender.FEMALE, LocalDate.of(1998, 11, 20), 165, 58.0, FitnessGoal.FAT_LOSS, AdvancementLevel.BEGINNER, Role.USER),
-                new User(null, "Tomasz Wiśniewski", "tomasz@example.com", bCryptPasswordEncoder.encode("tomaszpass"), Gender.MALE, LocalDate.of(1990, 2, 15), 185, 95.0, FitnessGoal.FAT_LOSS, AdvancementLevel.BEGINNER, Role.USER),
-                new User(null, "Katarzyna Wójcik", "kasia@example.com", bCryptPasswordEncoder.encode("katarzynapass"), Gender.FEMALE, LocalDate.of(2001, 7, 8), 170, 65.0, FitnessGoal.GENERAL_FITNESS, AdvancementLevel.INTERMEDIATE, Role.USER),
-                new User(null, "Michał Kamiński", "michal@example.com", bCryptPasswordEncoder.encode("michalpass"), Gender.MALE, LocalDate.of(1992, 12, 1), 178, 85.0, FitnessGoal.MUSCLE_GAIN, AdvancementLevel.ADVANCED, Role.USER),
-                new User(null, "admin", "admin@example.com", bCryptPasswordEncoder.encode("admin1"), Gender.FEMALE, LocalDate.of(2002, 12, 7), 165, 75.0, FitnessGoal.GENERAL_FITNESS, AdvancementLevel.BEGINNER, Role.ADMIN),
-                new User(null, "Sara Senna", "senna@ex.com", bCryptPasswordEncoder.encode("sennapass"), Gender.FEMALE, LocalDate.of(1999, 3, 14), 168, 62.0, FitnessGoal.FAT_LOSS, AdvancementLevel.BEGINNER, Role.USER),
-                new User(null, "Szymon Silny", "silny@ex.com", bCryptPasswordEncoder.encode("silnypass"), Gender.MALE, LocalDate.of(1996, 8, 2), 183, 88.0, FitnessGoal.MUSCLE_GAIN, AdvancementLevel.ADVANCED, Role.USER),
-                new User(null, "Zuza Zwykła", "zwykla@ex.com", bCryptPasswordEncoder.encode("zwyklapass"), Gender.FEMALE, LocalDate.of(2000, 1, 25), 166, 60.0, FitnessGoal.GENERAL_FITNESS, AdvancementLevel.INTERMEDIATE, Role.USER),
-                new User(null, "Paweł Poniedziałek", "pon@ex.com", bCryptPasswordEncoder.encode("ponpass"), Gender.MALE, LocalDate.of(1994, 6, 30), 179, 77.0, FitnessGoal.ENDURANCE, AdvancementLevel.INTERMEDIATE, Role.USER),
-                new User(null, "Wiktor Wypalony", "wypalony@ex.com", bCryptPasswordEncoder.encode("wypalonypass"), Gender.MALE, LocalDate.of(1991, 10, 11), 181, 84.0, FitnessGoal.STRENGTH, AdvancementLevel.INTERMEDIATE, Role.USER),
-                new User(null, "Nina Nowa", "nowa@ex.com", bCryptPasswordEncoder.encode("nowapass"), Gender.FEMALE, LocalDate.of(2003, 4, 5), 162, 55.0, FitnessGoal.GENERAL_FITNESS, AdvancementLevel.BEGINNER, Role.USER)
-        );
-        return userRepository.saveAll(users);
-    }
-
-    private List<Exercise> createExercises() {
+    private void createExercises() {
         List<Exercise> exercises = List.of(
-                new Exercise("Pompki", "Klasyczne pompki w podporze przodem", ExerciseCategory.STRENGTH, MuscleGroup.CHEST, AdvancementLevel.BEGINNER, 3.8, Equipment.NONE),
-                new Exercise("Wyciskanie sztangi", "Wyciskanie sztangi leżąc na ławce płaskiej", ExerciseCategory.STRENGTH, MuscleGroup.CHEST, AdvancementLevel.INTERMEDIATE, 6.0, Equipment.GYM),
-                new Exercise("Przysiady z masą ciała", "Klasyczne przysiady bez obciążenia", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 5.0, Equipment.NONE),
-                new Exercise("Martwy ciąg", "Podnoszenie sztangi z ziemi", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.ADVANCED, 6.0, Equipment.GYM),
-                new Exercise("Podciąganie na drążku", "Podciąganie nachwytem", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.INTERMEDIATE, 8.0, Equipment.BASIC),
-                new Exercise("Deska (Plank)", "Utrzymanie pozycji podporu na przedramionach", ExerciseCategory.STRENGTH, MuscleGroup.CORE, AdvancementLevel.BEGINNER, 3.8, Equipment.NONE),
-                new Exercise("Uginanie ramion", "Uginanie ramion z hantlami stojąc", ExerciseCategory.STRENGTH, MuscleGroup.ARMS, AdvancementLevel.BEGINNER, 3.0, Equipment.BASIC),
-                new Exercise("Bieg na bieżni", "Umiarkowany bieg w tempie 10 km/h", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 9.8, Equipment.GYM),
-                new Exercise("Pajacyki", "Skoki rozkroczne z wymachem ramion", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 8.0, Equipment.NONE),
-                new Exercise("Wyciskanie żołnierskie", "Wyciskanie hantli nad głowę siedząc", ExerciseCategory.STRENGTH, MuscleGroup.SHOULDERS, AdvancementLevel.INTERMEDIATE, 5.0, Equipment.BASIC),
-                new Exercise("Bieg zwykły", "Bieg truchtem", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 5.0, Equipment.NONE),
-                new Exercise("Wykroki", "Wykroki naprzemienne w miejscu", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 4.0, Equipment.NONE),
-                new Exercise("Mostek biodrowy", "Unoszenie bioder w leżeniu na plecach", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 3.5, Equipment.NONE),
-                new Exercise("Brzuszki", "Spięcia brzucha w leżeniu na plecach", ExerciseCategory.STRENGTH, MuscleGroup.CORE, AdvancementLevel.BEGINNER, 3.8, Equipment.NONE),
-                new Exercise("Szybki marsz", "Marsz w tempie ok. 6 km/h", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 4.3, Equipment.NONE),
-                new Exercise("Rozciąganie", "Statyczne rozciąganie całego ciała", ExerciseCategory.FLEXIBILITY, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 2.3, Equipment.NONE),
-                new Exercise("Wiosłowanie hantlem", "Przyciąganie hantla do biodra w opadzie tułowia", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.BEGINNER, 5.0, Equipment.BASIC),
-                new Exercise("Przysiad z hantlem", "Przysiad z hantlem trzymanym przy klatce piersiowej", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 5.0, Equipment.BASIC),
-                new Exercise("Rower stacjonarny", "Jazda na rowerze stacjonarnym w umiarkowanym tempie", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 6.8, Equipment.GYM),
-                new Exercise("Burpees", "Przysiad, podpór, pompka i wyskok w jednym ruchu", ExerciseCategory.CALISTHENICS, MuscleGroup.FULL_BODY, AdvancementLevel.INTERMEDIATE, 8.0, Equipment.NONE),
-                new Exercise("Skakanka", "Skakanie na skakance w umiarkowanym tempie", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.INTERMEDIATE, 11.8, Equipment.BASIC),
-                new Exercise("Przysiad ze sztangą", "Przysiad ze sztangą trzymaną na plecach", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 6.0, Equipment.GYM)
+                new Exercise("Pompki", "Pompki", "Klasyczne pompki w podporze przodem", ExerciseCategory.STRENGTH, MuscleGroup.CHEST, AdvancementLevel.BEGINNER, 3.8, Equipment.NONE),
+                new Exercise("Pompki", "Pompki na kolanach", "Pompki z oparciem na kolanach", ExerciseCategory.STRENGTH, MuscleGroup.CHEST, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE),
+                new Exercise("Pompki", "Pompki diamentowe", "Pompki z dłońmi blisko siebie pod klatką piersiową", ExerciseCategory.STRENGTH, MuscleGroup.ARMS, AdvancementLevel.INTERMEDIATE, 3.8, Equipment.NONE),
+                new Exercise("Pompki", "Pompki na poręczach", "Opuszczanie i wypychanie ciała na poręczach", ExerciseCategory.STRENGTH, MuscleGroup.ARMS, AdvancementLevel.INTERMEDIATE, 3.8, Equipment.BASIC),
+
+                new Exercise("Przysiady", "Przysiady z masą ciała", "Klasyczne przysiady", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 3.8, Equipment.NONE),
+                new Exercise("Przysiady", "Przysiad z hantlem", "Przysiad z hantlem trzymanym przy klatce piersiowej", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 5.0, Equipment.BASIC),
+                new Exercise("Przysiady", "Przysiad sumo z hantlem", "Przysiad w szerokim rozkroku z hantlem trzymanym między nogami", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 5.0, Equipment.BASIC),
+                new Exercise("Przysiady", "Przysiad ze sztangą", "Przysiad ze sztangą trzymaną na plecach", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 5.0, Equipment.GYM),
+                new Exercise("Przysiady", "Wypychanie nogami na suwnicy", "Wypychanie platformy nogami na maszynie", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 3.5, Equipment.GYM),
+
+                new Exercise("Wykroki", "Wykroki", "Wykroki naprzemienne w miejscu", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 3.8, Equipment.NONE),
+                new Exercise("Wykroki", "Wykroki z hantlami", "Wykroki naprzemienne z hantlami w dłoniach", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 3.5, Equipment.BASIC),
+                new Exercise("Wykroki", "Przysiad bułgarski", "Przysiad na jednej nodze, druga oparta z tyłu na ławce", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 3.8, Equipment.NONE),
+                new Exercise("Wykroki", "Wejścia na podwyższenie", "Wchodzenie jedną nogą na stopień", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 3.8, Equipment.NONE),
+
+                new Exercise("Pośladki", "Mostek biodrowy", "Unoszenie bioder w leżeniu na plecach", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE),
+                new Exercise("Pośladki", "Hip thrust ze sztangą", "Unoszenie bioder ze sztangą, plecy oparte o ławkę", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 3.5, Equipment.GYM),
+                new Exercise("Pośladki", "Odwodzenie nogi leżąc bokiem", "Unoszenie prostej nogi w górę w leżeniu na boku", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE),
+                new Exercise("Pośladki", "Wykopy nogą w tył", "Wypychanie nogi w tył i w górę w klęku podpartym", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE),
+                new Exercise("Pośladki", "Wspięcia na palce", "Unoszenie pięt i wspinanie się na palce stojąc", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE),
+
+                new Exercise("Martwy ciąg", "Martwy ciąg", "Podnoszenie sztangi z ziemi", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.ADVANCED, 5.0, Equipment.GYM),
+                new Exercise("Martwy ciąg", "Martwy ciąg rumuński z hantlami", "Pochylanie tułowia z hantlami przy prawie prostych nogach", ExerciseCategory.STRENGTH, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 5.0, Equipment.BASIC),
+
+                new Exercise("Klatka piersiowa", "Wyciskanie sztangi", "Wyciskanie sztangi leżąc na ławce płaskiej", ExerciseCategory.STRENGTH, MuscleGroup.CHEST, AdvancementLevel.INTERMEDIATE, 3.5, Equipment.GYM),
+                new Exercise("Klatka piersiowa", "Wyciskanie hantli leżąc", "Wyciskanie hantli leżąc na ławce płaskiej", ExerciseCategory.STRENGTH, MuscleGroup.CHEST, AdvancementLevel.BEGINNER, 3.5, Equipment.BASIC),
+                new Exercise("Klatka piersiowa", "Rozpiętki z hantlami", "Rozkładanie i łączenie rąk z hantlami leżąc na ławce", ExerciseCategory.STRENGTH, MuscleGroup.CHEST, AdvancementLevel.BEGINNER, 3.5, Equipment.BASIC),
+
+                new Exercise("Plecy", "Podciąganie na drążku", "Podciąganie nachwytem", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.INTERMEDIATE, 3.8, Equipment.BASIC),
+                new Exercise("Plecy", "Podciąganie australijskie", "Podciąganie klatki do nisko zawieszonego drążka, stopy na ziemi", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.BEGINNER, 3.8, Equipment.BASIC),
+                new Exercise("Plecy", "Ściąganie drążka wyciągu", "Ściąganie drążka wyciągu górnego do klatki piersiowej", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.BEGINNER, 3.5, Equipment.GYM),
+                new Exercise("Plecy", "Wiosłowanie na wyciągu siedząc", "Przyciąganie uchwytu wyciągu dolnego do brzucha", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.BEGINNER, 3.5, Equipment.GYM),
+                new Exercise("Plecy", "Wiosłowanie hantlem", "Przyciąganie hantla do biodra w opadzie tułowia", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.BEGINNER, 3.5, Equipment.BASIC),
+                new Exercise("Plecy", "Wiosłowanie sztangą", "Przyciąganie sztangi do brzucha w opadzie tułowia", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.INTERMEDIATE, 3.5, Equipment.GYM),
+                new Exercise("Plecy", "Superman", "Unoszenie rąk i nóg w leżeniu na brzuchu", ExerciseCategory.STRENGTH, MuscleGroup.BACK, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE),
+
+                new Exercise("Barki", "Wyciskanie żołnierskie", "Wyciskanie hantli nad głowę siedząc", ExerciseCategory.STRENGTH, MuscleGroup.SHOULDERS, AdvancementLevel.INTERMEDIATE, 3.5, Equipment.BASIC),
+                new Exercise("Barki", "Unoszenie hantli bokiem", "Unoszenie hantli bokiem do wysokości barków", ExerciseCategory.STRENGTH, MuscleGroup.SHOULDERS, AdvancementLevel.BEGINNER, 3.5, Equipment.BASIC),
+                new Exercise("Barki", "Unoszenie hantli przodem", "Unoszenie hantli przed sobą do wysokości barków", ExerciseCategory.STRENGTH, MuscleGroup.SHOULDERS, AdvancementLevel.BEGINNER, 3.5, Equipment.BASIC),
+
+                new Exercise("Ramiona", "Uginanie ramion", "Uginanie ramion z hantlami stojąc", ExerciseCategory.STRENGTH, MuscleGroup.ARMS, AdvancementLevel.BEGINNER, 3.5, Equipment.BASIC),
+                new Exercise("Ramiona", "Uginanie młotkowe", "Uginanie ramion z hantlami trzymanymi pionowo", ExerciseCategory.STRENGTH, MuscleGroup.ARMS, AdvancementLevel.BEGINNER, 3.5, Equipment.BASIC),
+                new Exercise("Ramiona", "Prostowanie ramion z hantlem", "Prostowanie ramion z hantlem trzymanym nad głową", ExerciseCategory.STRENGTH, MuscleGroup.ARMS, AdvancementLevel.BEGINNER, 3.5, Equipment.BASIC),
+                new Exercise("Ramiona", "Prostowanie ramion na wyciągu", "Prostowanie ramion w dół z linką wyciągu górnego", ExerciseCategory.STRENGTH, MuscleGroup.ARMS, AdvancementLevel.BEGINNER, 3.5, Equipment.GYM),
+                new Exercise("Ramiona", "Pompki w podporze tyłem", "Uginanie ramion z dłońmi opartymi z tyłu o krzesło lub ławkę", ExerciseCategory.STRENGTH, MuscleGroup.ARMS, AdvancementLevel.BEGINNER, 3.8, Equipment.NONE),
+
+                new Exercise("Brzuch", "Brzuszki", "Spięcia brzucha w leżeniu na plecach", ExerciseCategory.STRENGTH, MuscleGroup.CORE, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE),
+                new Exercise("Brzuch", "Deska (Plank)", "Utrzymanie pozycji podporu na przedramionach", ExerciseCategory.STRENGTH, MuscleGroup.CORE, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE),
+                new Exercise("Brzuch", "Deska bokiem", "Utrzymanie podporu bokiem na jednym przedramieniu", ExerciseCategory.STRENGTH, MuscleGroup.CORE, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE),
+                new Exercise("Brzuch", "Nożyce", "Naprzemienne krzyżowanie prostych nóg w leżeniu na plecach", ExerciseCategory.STRENGTH, MuscleGroup.CORE, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE),
+                new Exercise("Brzuch", "Unoszenie nóg w leżeniu", "Unoszenie prostych nóg do pionu w leżeniu na plecach", ExerciseCategory.STRENGTH, MuscleGroup.CORE, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE),
+                new Exercise("Brzuch", "Rowerek", "Naprzemienne przyciąganie łokcia do przeciwnego kolana w leżeniu", ExerciseCategory.STRENGTH, MuscleGroup.CORE, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE),
+                new Exercise("Brzuch", "Russian twist", "Skręty tułowia w siadzie z uniesionymi nogami", ExerciseCategory.STRENGTH, MuscleGroup.CORE, AdvancementLevel.INTERMEDIATE, 2.8, Equipment.NONE),
+                new Exercise("Brzuch", "Martwy robak", "Naprzemienne prostowanie ręki i przeciwnej nogi w leżeniu na plecach", ExerciseCategory.STRENGTH, MuscleGroup.CORE, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE),
+
+                new Exercise("Trening kondycyjny", "Pajacyki", "Skoki rozkroczne z wymachem ramion", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 7.5, Equipment.NONE),
+                new Exercise("Trening kondycyjny", "Burpees", "Przysiad, podpór, pompka i wyskok w jednym ruchu", ExerciseCategory.CALISTHENICS, MuscleGroup.FULL_BODY, AdvancementLevel.INTERMEDIATE, 7.5, Equipment.NONE),
+                new Exercise("Trening kondycyjny", "Trening interwałowy (HIIT)", "Krótkie intensywne ćwiczenia na zmianę z przerwą", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.INTERMEDIATE, 7.0, Equipment.NONE),
+                new Exercise("Trening kondycyjny", "Skakanka", "Skakanie na skakance w umiarkowanym tempie", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.INTERMEDIATE, 11.8, Equipment.BASIC),
+                new Exercise("Trening kondycyjny", "Swing kettlebellem", "Wymach kettlebella sprzed bioder do wysokości klatki piersiowej", ExerciseCategory.STRENGTH, MuscleGroup.FULL_BODY, AdvancementLevel.INTERMEDIATE, 9.8, Equipment.BASIC),
+                new Exercise("Trening kondycyjny", "Worek bokserski", "Uderzenia w worek bokserski w umiarkowanym tempie", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.INTERMEDIATE, 7.0, Equipment.GYM),
+
+                new Exercise("Spacer i marsz", "Spacer wolny", "Spokojny spacer, poniżej 3 km/h", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 2.3, Equipment.NONE),
+                new Exercise("Spacer i marsz", "Spacer", "Spacer w zwykłym tempie, ok. 4,5-5,5 km/h", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 3.8, Equipment.NONE),
+                new Exercise("Spacer i marsz", "Szybki marsz", "Marsz w tempie ok. 5,6-6,3 km/h", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 4.8, Equipment.NONE),
+                new Exercise("Spacer i marsz", "Marsz pod górę", "Marsz pod górę lub na bieżni z nachyleniem 6-10%", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 7.0, Equipment.NONE),
+                new Exercise("Spacer i marsz", "Nordic walking", "Marsz z kijami, ok. 5,8-7,1 km/h", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 5.3, Equipment.BASIC),
+                new Exercise("Spacer i marsz", "Wędrówka górska", "Wędrówka po górach i bezdrożach", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 6.0, Equipment.NONE),
+                new Exercise("Spacer i marsz", "Wchodzenie po schodach", "Wchodzenie po schodach w umiarkowanym tempie", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 6.8, Equipment.NONE),
+
+                new Exercise("Bieg", "Marszobieg", "Bieg na zmianę z marszem", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 6.0, Equipment.NONE),
+                new Exercise("Bieg", "Trucht", "Bardzo spokojny bieg, ok. 6,5 km/h", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 6.5, Equipment.NONE),
+                new Exercise("Bieg", "Bieg", "Bieg w tempie ok. 10 km/h", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 9.3, Equipment.NONE),
+                new Exercise("Bieg", "Bieg na bieżni", "Bieg na bieżni w tempie ok. 10 km/h", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 9.3, Equipment.GYM),
+                new Exercise("Bieg", "Szybki bieg", "Bieg w tempie ok. 12 km/h", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.ADVANCED, 11.8, Equipment.NONE),
+                new Exercise("Bieg", "Bieg w terenie", "Bieg po nierównym terenie, z podbiegami", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 9.3, Equipment.NONE),
+
+                new Exercise("Rower", "Jazda na rowerze", "Spokojna jazda, ok. 16-19 km/h", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 6.8, Equipment.BASIC),
+                new Exercise("Rower", "Szybka jazda na rowerze", "Jazda ok. 22-25 km/h", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 10.0, Equipment.BASIC),
+                new Exercise("Rower", "Rower stacjonarny", "Jazda w umiarkowanym tempie, ok. 90-100 W", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.BEGINNER, 6.0, Equipment.GYM),
+                new Exercise("Rower", "Spinning", "Zajęcia na rowerze stacjonarnym", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 9.0, Equipment.GYM),
+
+                new Exercise("Maszyny cardio", "Orbitrek", "Trening na orbitreku w umiarkowanym tempie", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 5.0, Equipment.GYM),
+                new Exercise("Maszyny cardio", "Wioślarz", "Wiosłowanie na ergometrze w umiarkowanym tempie", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 5.0, Equipment.GYM),
+                new Exercise("Maszyny cardio", "Stepper", "Wchodzenie na maszynie schodowej", ExerciseCategory.CARDIO, MuscleGroup.LEGS, AdvancementLevel.INTERMEDIATE, 9.3, Equipment.GYM),
+
+                new Exercise("Pływanie", "Pływanie rekreacyjne", "Spokojne pływanie dowolnym stylem", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 6.0, Equipment.GYM),
+                new Exercise("Pływanie", "Pływanie kraulem", "Pływanie kraulem w średnim tempie", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.INTERMEDIATE, 8.0, Equipment.GYM),
+
+                new Exercise("Taniec i aerobik", "Aerobik", "Aerobik bez skoków, np. z nagraniem w domu", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 4.8, Equipment.NONE),
+                new Exercise("Taniec i aerobik", "Zumba", "Zajęcia taneczne zumba", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 6.5, Equipment.NONE),
+                new Exercise("Taniec i aerobik", "Taniec wolny", "Np. walc, fokstrot, wolny taniec", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 3.0, Equipment.NONE),
+                new Exercise("Taniec i aerobik", "Taniec umiarkowany", "Np. salsa, swing, merengue, taniec brzucha", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 4.5, Equipment.NONE),
+                new Exercise("Taniec i aerobik", "Taniec szybki", "Np. dyskoteka, taniec ludowy, polka", ExerciseCategory.CARDIO, MuscleGroup.FULL_BODY, AdvancementLevel.INTERMEDIATE, 9.8, Equipment.NONE),
+
+                new Exercise("Rozciąganie i joga", "Rozciąganie", "Statyczne rozciąganie całego ciała", ExerciseCategory.FLEXIBILITY, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 2.3, Equipment.NONE),
+                new Exercise("Rozciąganie i joga", "Joga", "Spokojna joga, np. hatha", ExerciseCategory.FLEXIBILITY, MuscleGroup.FULL_BODY, AdvancementLevel.BEGINNER, 2.3, Equipment.NONE),
+                new Exercise("Rozciąganie i joga", "Pilates", "Ćwiczenia pilates na macie", ExerciseCategory.FLEXIBILITY, MuscleGroup.CORE, AdvancementLevel.BEGINNER, 2.8, Equipment.NONE)
         );
-        return exerciseRepository.saveAll(exercises);
+        exerciseRepository.saveAll(exercises);
     }
 }

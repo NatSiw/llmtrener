@@ -13,8 +13,13 @@ services:
       - "8080:8080"
     depends_on:
       - db
+    volumes:
+      - ./src/main/resources/static:/app/static
     environment:
       - POSTGRES_USER= # The PostgreSQL user
       - POSTGRES_PASSWORD= # The PostgreSQL password
       - POSTGRES_DB= # The PostgreSQL database
       - GEMINI_API_KEY= # Gemini API key
+      - ANTHROPIC_API_KEY= # Anthropic API key
+      - OPENAI_API_KEY= # OpenAI API key
+      - SPRING_WEB_RESOURCES_STATICLOCATIONS=file:/app/static/
